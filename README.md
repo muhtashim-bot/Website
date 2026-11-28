@@ -2,6 +2,18 @@
 
 A full rebuild of ifarmer.asia. The homepage is a realistic 3D fly-through of a Bangladeshi delta that follows one farming season: a farmer applies for finance, funders back the loan, inputs arrive, the crop grows and ripens, the harvest is sold, and everyone is paid. The app journey (every service, the apps that deliver it, and a phone whose screen changes) sits on the left. 35 pages on shared templates. It keeps the current brand (leaf green `#88BB41`, deep green `#038F2F`, lime `#DDFF80`, cream `#FFF5D9`, Quicksand) and folds in the AI & Data Website Update Guide (Nov 2026).
 
+## Site versions
+
+| Branch | Link | What it is |
+| --- | --- | --- |
+| `minimal` | ifarmer-minimal.vercel.app | Photo-led, minimal homepage: one idea per screen, iFarmer's own photos and still app screens, no motion except what the visitor does (`src/app/page.tsx`, `src/components/AppShowcase.tsx`) |
+| `main`, `video` | ifarmer-video.vercel.app | Round service wheel and a scroll-pinned video story |
+| `loop` | ifarmer-loop.vercel.app | Glass-pipe loop of service stations on flat farmland, turning slowly |
+| `flow` | ifarmer-flow.vercel.app | Village map with the farmer at its centre |
+| `animation` | ifarmer-animation.vercel.app | Earlier 3D-rendered homepage |
+
+On the `minimal` branch the homepage no longer uses `StoryVideo`; the header is the same solid bar on every page, and app screens are shown still (`.phone-still`). Other pages are unchanged so far.
+
 ## Run it locally
 
 You need **Node.js 18.18 or newer** (20 LTS recommended).
@@ -88,6 +100,7 @@ Nothing on the site is invented, but several items are carried over as published
 
 - [ ] **Metrics**: every number in `src/content/metrics.ts` is marked `approved: false`. Three conflict with other pages on the live site (farmers 320K+ vs 310,000+, financed farmers 130K+ vs 86,231, produce 280K+ t vs 240,000 t). Pick one each, add owner and as-of date.
 - [ ] **Logo**: `src/components/Logo.tsx` is a recreation. Replace with the official SVG.
+- [ ] **Minimal homepage story photo**: the "One farmer's season" section pairs China Begum's story with a maize harvest photo. Replace it with a consented portrait of her, or tell the story of a farmer we have photographed.
 - [ ] **Farmer stories**: `stories` in `company.ts` are short summaries of the testimonials on the live site. Paste the farmers' own quotes and add consented photos.
 - [ ] **Photos**: confirm consent for the field photos taken from the current site, and add leadership and careers photos.
 - [ ] **App screenshots**: replace the illustrative phone screens with real screenshots (see Photos and films).

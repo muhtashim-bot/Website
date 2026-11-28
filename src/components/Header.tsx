@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { nav } from '@/content/nav';
 import { HOTLINE, HOTLINE_TEL } from '@/content/offerings';
@@ -13,7 +12,7 @@ export function Header() {
   const [mobileGroup, setMobileGroup] = useState<string | null>(null);
   const ref = useRef<HTMLElement>(null);
   // On the homepage the header floats over the story as plain text, on the light at the top of the page.
-  const floating = usePathname() === '/';
+  const floating = false; // minimal version: the same solid header on every page
   const linkHover = 'text-ink hover:text-field';
 
   useEffect(() => {

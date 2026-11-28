@@ -1,266 +1,278 @@
+/*
+ * Minimal version of the homepage: the season told with iFarmer's own photos and app screens,
+ * one idea per screen, short lines, and no motion except what the visitor does (hover, choosing
+ * an app). See README → Site versions.
+ */
 import Link from 'next/link';
-import { StoryVideo } from '@/components/StoryVideo';
-import { clips } from '@/content/storyVideo';
-import { StatementBand } from '@/components/HeroFilm';
-import { ServiceTabs } from '@/components/ServiceTabs';
-import { CTABand, Initials, MetricRow, Section, SectionHead, StatusTag } from '@/components/ui';
-import { audiences, products, services } from '@/content/offerings';
-import { headlineMetrics, metrics } from '@/content/metrics';
-import { awards, backers, news, stories } from '@/content/company';
-import { capabilities } from '@/content/ai';
+import { AppShowcase, type ShowcaseApp } from '@/components/AppShowcase';
+import { metrics } from '@/content/metrics';
+import { backers, stories } from '@/content/company';
+import { audiences, products } from '@/content/offerings';
 
-const apps = ['product-folon', 'product-sofol', 'product-krishop', 'product-iharvst', 'product-supplier-connect']
-  .map((s) => products.find((p) => p.slug === s)!)
-  .filter(Boolean);
+/** one of our field photos, served at the size the layout needs */
+function Photo({ name, alt, className = '', sizes = '100vw', eager = false }: { name: string; alt: string; className?: string; sizes?: string; eager?: boolean }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`/photos/${name}-1920.jpg`}
+      srcSet={`/photos/${name}-1080.jpg 1080w, /photos/${name}-1920.jpg 1920w`}
+      sizes={sizes}
+      alt={alt}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      className={`object-cover ${className}`}
+    />
+  );
+}
 
-const aiStrip = [
-  { id: 'voice-ai', title: 'Bangla Voice AI', body: 'One conversation serves five needs: profile, credit inputs, advice, inputs and harvest plans.' },
-  { id: 'folon-ai', title: 'AI advisory', body: 'Folon-AI answers by text, voice or photo, and hands complex cases to agronomists.' },
-  { id: 'credit', title: 'Credit and farm intelligence', body: 'Data-driven credit assessment and crop monitoring from space and soil.' },
+const season = [
+  {
+    step: '01',
+    service: 'Access to Finance',
+    title: 'A loan the farmer can actually get',
+    body: 'Farmers apply on Folon or with a field facilitator. Collateral-free, backed by partner banks and iHarvst funders, repaid at harvest.',
+    photo: 'center-farmers',
+    alt: 'An iFarmer officer helps a group of farmers apply for loans at an iFarmer Center',
+    href: '/access-to-finance/',
+  },
+  {
+    step: '02',
+    service: 'Agri Input & Machinery',
+    title: 'The right input, close to the farm',
+    body: 'Village retailers order quality seed, fertilizer and crop protection on KriShop. Farmers pay later with the Farmer Card.',
+    photo: 'krishop-counter',
+    alt: 'A KriShop retailer in his shop holds up the KriShop app',
+    href: '/agri-input/',
+  },
+  {
+    step: '03',
+    service: 'Advisory & Insurance',
+    title: 'Advice that knows the field',
+    body: 'Folon-AI answers in Bangla by text, voice or photo, and agronomists take the hard cases. Insurance covers crop, cattle and family.',
+    photo: 'farmer-phone',
+    alt: 'A farmer in an iFarmer T-shirt talks on his phone beside his rice field',
+    href: '/agri-advisory/',
+  },
+  {
+    step: '04',
+    service: 'Market Linkage',
+    title: 'A buyer before the harvest',
+    body: 'Traders share crops and prices on Supplier Connect. We match them with institutional and export buyers, with quality checks at every hand-off.',
+    photo: 'collection-center',
+    alt: 'Farmers bring bitter gourds and other vegetables to an iFarmer collection center',
+    href: '/forward-market-linkage/',
+  },
+  {
+    step: '05',
+    service: 'Paid at harvest',
+    title: 'Farmer paid. Funders repaid.',
+    body: 'The sale settles the loan, funders get their share, and the farmer keeps the rest, with a stronger record for next season.',
+    photo: 'harvest-market',
+    alt: 'A smiling farmer sits among his harvest of bottle gourds',
+    href: '/impact/',
+  },
 ];
 
-const climate = services.find((s) => s.slug === 'climate-smart-solution')!.blocks[0].items;
-const climateFigures = ['1,310', '30%', '~20%', '40–60%'];
-const climateUnits = ['BDT saved per bigha with AWD', 'less chemical fertilizer with vermicompost', 'lower running costs with solar irrigation', 'less chemical pesticide with IPM'];
+const showcase: ShowcaseApp[] = [
+  { slug: 'product-folon', who: 'Farmers', screen: 'folon-apply' },
+  {
+    slug: 'product-sofol',
+    who: 'Field facilitators',
+    screen: 'sofol-register',
+  },
+  { slug: 'product-krishop', who: 'Retailers', screen: 'krishop-order' },
+  { slug: 'product-iharvst', who: 'Funders', screen: 'iharvst-fund' },
+  {
+    slug: 'product-supplier-connect',
+    who: 'Traders',
+    screen: 'supplier-share',
+  },
+].map((a) => {
+  const p = products.find((x) => x.slug === a.slug)!;
+  return { ...a, name: p.name, line: p.title };
+});
 
-function fmt(d: string) {
-  return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-}
+const forYou = [
+  {
+    slug: 'for-farmers',
+    photo: 'seed-farmer',
+    alt: 'A young farmer holds a bag of maize seed in his field',
+  },
+  {
+    slug: 'for-retailers',
+    photo: 'krishop-shop',
+    alt: 'A KriShop retailer shows the app in his input shop',
+  },
+  {
+    slug: 'for-funders',
+    photo: 'farmer-meeting',
+    alt: 'Farmers meet iFarmer staff in the open beside their fields',
+  },
+  {
+    slug: 'for-buyers',
+    photo: 'harvest-crates',
+    alt: 'Crates of fresh cucumbers ready for buyers',
+  },
+].map((f) => ({ ...f, a: audiences.find((x) => x.slug === f.slug)! }));
+
+// a summary of her testimonial on the live site (company.ts → stories), told with her name first
+const story = stories.find((s) => s.name === 'China Begum')!;
+const storyLine = story.story.replace(/^Through iFarmer she/, `Through iFarmer, ${story.name}`);
 
 export default function Home() {
   return (
     <>
-      <StoryVideo />
+      {/* 1. the point, then the picture */}
+      <section className="container pt-14 md:pt-20">
+        <h1 className="max-w-[13ch] text-[clamp(2.7rem,6.2vw,5.6rem)] font-bold leading-[1.0] tracking-[-0.035em] text-ink">Every harvest starts with a farmer.</h1>
+        <div className="mt-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+          <p className="max-w-[34rem] text-[1.2rem] leading-relaxed text-ink-soft">Finance, inputs, advice and a buyer for Bangladesh’s smallholder farmers, in one place.</p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/for-farmers/" className="btn-primary">
+              Find your path
+            </Link>
+            <a href="#season" className="btn-ghost">
+              See a season
+            </a>
+          </div>
+        </div>
+      </section>
+      <div className="container mt-10 md:mt-14">
+        <Photo
+          name="advisory-field"
+          eager
+          alt="An iFarmer field officer and a farmer check a young rice crop together"
+          className="aspect-[4/3] w-full rounded-[1.75rem] object-[50%_40%] sm:aspect-[16/9] lg:aspect-[21/9] lg:rounded-[2.25rem]"
+        />
+      </div>
 
-      {/* metrics */}
-      <section aria-label="iFarmer in numbers" className="border-b border-ink/[0.06] bg-white">
-        <div className="container py-14">
-          <MetricRow ids={headlineMetrics} />
+      {/* 2. proof */}
+      <section aria-label="iFarmer in numbers" className="container py-20 md:py-28">
+        <dl className="grid gap-y-10 sm:grid-cols-3 sm:divide-x sm:divide-ink/10">
+          {(['registeredFarmers', 'financeFacilitated', 'centers'] as const).map((id, i) => (
+            <div key={id} className={i ? 'sm:pl-10' : 'sm:pr-10'}>
+              <dd className="text-[clamp(2.4rem,4.4vw,3.8rem)] font-bold leading-none tracking-[-0.03em] text-field">{metrics[id].value}</dd>
+              <dt className="mt-3 text-[1.05rem] text-ink-soft">{metrics[id].label}</dt>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-14 text-[0.95rem] text-ink-mute">
+          Backed by{' '}
+          <span className="font-semibold text-ink-soft">
+            {backers
+              .map((b) => b.name)
+              .join(', ')
+              .replace(/, ([^,]*)$/, ' and $1')}
+          </span>
+        </p>
+      </section>
+
+      {/* 3. the statement */}
+      <section className="border-t border-ink/[0.07]">
+        <div className="container py-20 md:py-28">
+          <p className="max-w-[60rem] text-[clamp(1.6rem,3vw,2.5rem)] font-bold leading-[1.22] tracking-[-0.02em]">
+            <span className="text-ink">One partner for the whole season.</span>{' '}
+            <span className="text-ink/50">
+              iFarmer finances smallholder farmers, brings them quality inputs and advice, and connects their harvest to buyers, through our apps and {metrics.centers.value} iFarmer Centers in{' '}
+              {metrics.districts.value} districts.
+            </span>
+          </p>
         </div>
       </section>
 
-      {/* paths */}
-      <Section id="paths" tone="mint" label="Choose your path">
-        <SectionHead title="Where do you fit in the season?" intro="Five ways into iFarmer. Pick yours to see what you get and how to start." />
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {audiences.map((a, i) => (
-            <li key={a.slug}>
-              <Link
-                href={`/${a.slug}/`}
-                className={`group flex h-full flex-col justify-between rounded-[1.75rem] p-6 ring-1 transition-colors ${i === 0 ? 'bg-field text-white ring-field' : 'bg-white ring-ink/[0.07] hover:ring-field'}`}
-              >
-                <span className={`text-sm font-semibold ${i === 0 ? 'text-lime' : 'text-field'}`}>I am a</span>
-                <span className="mt-1 block text-[1.6rem] font-bold leading-tight">{a.name.replace(' & Export', '')}</span>
-                <span className={`mt-6 block text-[0.95rem] ${i === 0 ? 'text-white/80' : 'text-ink-mute'}`}>{a.title}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <StatementBand
-        photo="advisory-field"
-        statement="Our impact-first approach aims to serve close to 20 million smallholder farmers across Bangladesh."
-        link={{ label: 'See our impact', href: '/impact/' }}
-      />
-
-      {/* services */}
-      <Section label="Services">
-        <SectionHead title="Everything farmers need to thrive" intro="Six services that work as one, so a loan arrives with the right inputs, advice, cover and a buyer for the harvest." />
-        <ServiceTabs />
-      </Section>
-
-      {/* technology */}
-      <Section tone="teal" label="Technology">
-        <SectionHead
-          dark
-          title="Technology that knows every farmer"
-          intro="Powered by Bangla Voice AI, AI advisory, farmer data, satellite monitoring and machine learning, and always checked by people."
-          action={
-            <Link href="/ai-data-intelligence/" className="btn-lime">
-              Explore AI & Data
-            </Link>
-          }
-        />
-        <ul className="grid gap-4 md:grid-cols-3">
-          {aiStrip.map((a) => {
-            const cap = capabilities.find((c) => c.id === a.id)!;
-            return (
-              <li key={a.id}>
-                <Link href={`/ai-data-intelligence/#${a.id}`} className="block h-full rounded-[1.75rem] bg-white/[0.06] p-7 ring-1 ring-white/10 transition-colors hover:bg-white/10">
-                  <StatusTag status={cap.status} />
-                  <h3 className="mt-4 text-h3 text-white">{a.title}</h3>
-                  <p className="mt-2 text-white/75">{a.body}</p>
-                </Link>
+      {/* 4. the season, one chapter per screen */}
+      <section id="season" aria-labelledby="season-title" className="scroll-mt-24 bg-mint">
+        <div className="container py-20 md:py-28">
+          <h2 id="season-title" className="max-w-[18ch] text-[clamp(2rem,3.6vw,3rem)] font-bold leading-[1.08] tracking-[-0.03em]">
+            One season, from the first loan to a paid harvest.
+          </h2>
+          <ol className="mt-14 space-y-20 md:mt-20 md:space-y-28">
+            {season.map((c, i) => (
+              <li key={c.step} className="grid items-center gap-8 md:grid-cols-2 md:gap-16">
+                <Photo name={c.photo} alt={c.alt} sizes="(min-width: 768px) 50vw, 100vw" className={`aspect-[4/3] w-full rounded-[1.75rem] ${i % 2 ? 'md:order-2' : ''}`} />
+                <div className={i % 2 ? 'md:order-1' : ''}>
+                  <p className="text-sm font-semibold text-field">
+                    <span className="tabular-nums">{c.step}</span>
+                    <span className="mx-2 text-ink/25">/</span>
+                    {c.service}
+                  </p>
+                  <h3 className="mt-3 text-[clamp(1.7rem,2.8vw,2.4rem)] font-bold leading-[1.1] tracking-[-0.025em]">{c.title}</h3>
+                  <p className="mt-4 max-w-[30rem] text-[1.1rem] leading-relaxed text-ink-soft">{c.body}</p>
+                  <Link href={c.href} className="mt-6 inline-block font-semibold text-field underline decoration-field/30 underline-offset-4 hover:decoration-field">
+                    {c.step === '05' ? 'See our impact' : `More on ${c.service}`}
+                  </Link>
+                </div>
               </li>
-            );
-          })}
-        </ul>
-
-        <h3 className="mt-16 text-h3 text-white">Five apps, one loop</h3>
-        <ul className="mt-6 grid gap-px overflow-hidden rounded-[1.75rem] bg-white/10 sm:grid-cols-2 lg:grid-cols-5">
-          {apps.map((p) => (
-            <li key={p.slug} className="bg-teal">
-              <Link href={`/${p.slug}/`} className="block h-full p-6 hover:bg-white/[0.06]">
-                <span className="text-sm font-semibold text-lime">{p.eyebrow}</span>
-                <span className="mt-1 block text-xl font-bold text-white">{p.name}</span>
-                <span className="mt-2 block text-[0.95rem] text-white/70">{p.title}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      {/* centers */}
-      <Section label="iFarmer Centers">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
-          <div>
-            <h2 className="text-h2">A one-stop shop in the farmer’s own village</h2>
-            <p className="mt-4 text-lead text-ink-soft">
-              Farmers walk into an iFarmer Center to apply for a loan, buy inputs, get one-to-one advice and sell their harvest. Our Agri-Machinery Experience Centers let them try a machine before they buy it.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/ifarmer-center/" className="btn-primary">About iFarmer Centers</Link>
-              <Link href="/experience-centers/" className="btn-ghost">Experience Centers</Link>
-            </div>
-          </div>
-          <dl className="grid grid-cols-2 gap-4">
-            {(['centers', 'experienceCenters', 'districts', 'riskCovered'] as const).map((id) => (
-              <div key={id} className="rounded-[1.75rem] bg-cream p-6">
-                <dd className="text-[2.2rem] font-bold leading-none text-field">{metrics[id].value}</dd>
-                <dt className="mt-2 text-ink-soft">{metrics[id].label}</dt>
-              </div>
             ))}
-          </dl>
+          </ol>
         </div>
-      </Section>
+      </section>
 
-      {/* climate */}
-      <Section tone="cream" label="Climate-smart results">
-        <SectionHead
-          title="Climate-smart farming that pays for itself"
-          intro="Field programs that save water, soil and money, measured with the farmers who run them."
-          action={<Link href="/climate-smart-solution/" className="btn-ghost bg-white/60">See all programs</Link>}
-        />
-        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {climate.map((c, i) => (
-            <li key={c.title} className="border-t-2 border-field/30 pt-5">
-              <p className="text-[2.4rem] font-bold leading-none text-field">{climateFigures[i]}</p>
-              <p className="mt-2 font-semibold">{climateUnits[i]}</p>
-              <p className="mt-3 text-sm text-ink-mute">{c.title}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      {/* stories */}
-      <Section label="Voice of impact">
-        <SectionHead title="Voice of impact" intro="Farmers and retailers on what changed for them." action={<Link href="/impact/" className="btn-ghost">Our impact</Link>} />
-        <ul className="grid gap-5 md:grid-cols-2">
-          {stories.map((s) => (
-            <li key={s.name} className="flex gap-5 rounded-[1.75rem] bg-mint p-7">
-              <Initials name={s.name} className="h-14 w-14 shrink-0 text-lg" />
-              <div>
-                <p className="text-lg leading-relaxed">{s.story}</p>
-                <p className="mt-4 font-bold">{s.name}</p>
-                <p className="text-sm text-ink-mute">{s.role}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      {/* awards */}
-      <Section tone="lime" label="Awards and recognition">
-        <div className="grid gap-12 lg:grid-cols-[1fr_2fr]">
-          <div>
-            <h2 className="text-h2">Recognised for the work in the field</h2>
-            <p className="mt-4 text-ink-soft">
-              iFarmer is also Orange Seal certified, recognising our commitment to advancing gender equality in line with SDG 5.
-            </p>
+      {/* 5. the apps */}
+      <section aria-labelledby="apps-title" className="bg-teal text-white">
+        <div className="container py-20 md:py-28">
+          <h2 id="apps-title" className="max-w-[20ch] text-[clamp(2rem,3.6vw,3rem)] font-bold leading-[1.08] tracking-[-0.03em] text-white">
+            Five apps. One farmer’s season.
+          </h2>
+          <p className="mt-4 max-w-[34rem] text-[1.1rem] leading-relaxed text-white/70">Each person in the season has an app made for their part of it.</p>
+          <div className="mt-14">
+            <AppShowcase apps={showcase} />
           </div>
-          <ul className="grid gap-x-8 sm:grid-cols-2">
-            {awards.map((a) => (
-              <li key={a.name} className="flex items-baseline justify-between gap-4 border-b border-ink/15 py-3.5">
-                <span>
-                  {a.href ? (
-                    <a href={a.href} target="_blank" rel="noopener" className="font-bold hover:text-field hover:underline">
-                      {a.name}
-                    </a>
-                  ) : (
-                    <span className="font-bold">{a.name}</span>
-                  )}
-                  <span className="block text-sm text-ink-soft">{a.by}</span>
-                </span>
-                {a.year && <span className="shrink-0 text-sm font-semibold text-ink-soft">{a.year}</span>}
+        </div>
+      </section>
+
+      {/* 6. one farmer */}
+      <section aria-labelledby="story-title" className="container py-20 md:py-28">
+        <div className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr] md:gap-16">
+          <Photo name="maize-harvest" alt="Farmers harvesting maize" sizes="(min-width: 768px) 50vw, 100vw" className="aspect-[4/3] w-full rounded-[1.75rem]" />
+          <div>
+            <h2 id="story-title" className="text-sm font-semibold text-field">
+              One farmer’s season
+            </h2>
+            <p className="mt-4 text-[clamp(1.5rem,2.6vw,2.1rem)] font-bold leading-[1.25] tracking-[-0.02em]">{storyLine}</p>
+            <p className="mt-6 text-[1.05rem] font-semibold">{story.name}</p>
+            <p className="text-ink-mute">{story.role}</p>
+            <Link href="/impact/" className="mt-8 inline-block font-semibold text-field underline decoration-field/30 underline-offset-4 hover:decoration-field">
+              More farmer stories
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. who it is for */}
+      <section aria-labelledby="for-title" className="border-t border-ink/[0.07]">
+        <div className="container py-20 md:py-28">
+          <h2 id="for-title" className="text-[clamp(2rem,3.6vw,3rem)] font-bold leading-[1.08] tracking-[-0.03em]">
+            Where do you fit?
+          </h2>
+          <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {forYou.map((f) => (
+              <li key={f.slug}>
+                <Link href={`/${f.slug}/`} className="group block">
+                  <Photo name={f.photo} alt={f.alt} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3] w-full rounded-[1.5rem]" />
+                  <span className="mt-4 block text-[1.3rem] font-bold leading-tight group-hover:text-field">{f.a.name}</span>
+                  <span className="mt-1 block text-ink-soft">{f.a.title}</span>
+                </Link>
               </li>
             ))}
           </ul>
         </div>
-      </Section>
+      </section>
 
-      {/* backers */}
-      <Section label="Backers">
-        <SectionHead title="Backed by investors who share the mission" action={<Link href="/investors/" className="btn-ghost">For investors</Link>} />
-        <ul className="grid gap-4 md:grid-cols-3">
-          {backers.map((b) => (
-            <li key={b.name} className="rounded-[1.75rem] p-6 ring-1 ring-ink/10">
-              <p className="text-xl font-bold">{b.name}</p>
-              <p className="mt-1 text-ink-mute">{b.note}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      {/* news */}
-      <Section tone="mint" label="News">
-        <SectionHead title="In the news" action={<Link href="/news/" className="btn-ghost bg-white/60">All news</Link>} />
-        <ul className="grid gap-5 md:grid-cols-3">
-          {news.slice(0, 3).map((n) => (
-            <li key={n.href}>
-              <a href={n.href} target="_blank" rel="noopener" className="group flex h-full flex-col rounded-[1.75rem] bg-white p-7 ring-1 ring-ink/[0.07] hover:ring-field">
-                <span className="text-sm font-semibold text-field">{n.outlet}</span>
-                <span className="mt-2 text-h3 group-hover:text-field">{n.title}</span>
-                <time dateTime={n.date} className="mt-auto pt-6 text-sm text-ink-mute">{fmt(n.date)}</time>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      {/* careers */}
-      <Section label="Careers">
-        <div className="grid items-center gap-10 rounded-[2.25rem] bg-cream p-8 md:grid-cols-[2fr_1fr] md:p-12">
-          <div>
-            <h2 className="text-h2">A team built for impact</h2>
-            <p className="mt-4 text-lead text-ink-soft">
-              Agronomists with data skills, field operators, engineers and data scientists working on food security every day.
-            </p>
-          </div>
-          <div className="md:text-right">
-            <Link href="/careers/" className="btn-primary">See open roles</Link>
+      {/* 8. close */}
+      <section className="bg-cream">
+        <div className="container flex flex-col items-start gap-8 py-20 md:flex-row md:items-end md:justify-between md:py-24">
+          <h2 className="max-w-[16ch] text-[clamp(2rem,3.6vw,3rem)] font-bold leading-[1.08] tracking-[-0.03em]">Let’s reach more farmers together.</h2>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/for-partners/" className="btn-primary">
+              Partner with us
+            </Link>
+            <Link href="/apps/" className="btn-ghost">
+              Get the apps
+            </Link>
           </div>
         </div>
-      </Section>
-
-      <CTABand
-        title="Build the next season with us"
-        body="Lenders, agribusinesses, buyers and development partners: let’s reach more farmers together."
-        primary={{ label: 'Partner with us', href: '/for-partners/' }}
-        secondary={{ label: 'Get the apps', href: '/apps/' }}
-      />
-
-      <p id="footage" className="container pb-8 pt-2 text-xs leading-relaxed text-ink-mute">
-        Story footage from Pexels, free to use:{' '}
-        {Object.values(clips).map((c, i, all) => (
-          <span key={c.key}>
-            <a href={c.page} className="underline decoration-ink/20 underline-offset-2 hover:text-field" rel="noopener">
-              {c.credit}
-            </a>
-            {i < all.length - 1 ? '; ' : '.'}
-          </span>
-        ))}
-      </p>
+      </section>
     </>
   );
 }
