@@ -21,6 +21,7 @@ export function FlowDive({ station, from, onExit, onSeason, dark = false }: { st
   const [phase, setPhase] = useState<'measure' | 'in' | 'out'>('measure');
   const [vec, setVec] = useState({ x: 0, y: 0 });
   const phone = useRef<HTMLDivElement>(null);
+  const info = useRef<HTMLDivElement>(null);
   const idx = useRef(0);
   const leaving = useRef(false);
   const after = useRef<(() => void) | null>(null);
@@ -130,22 +131,34 @@ export function FlowDive({ station, from, onExit, onSeason, dark = false }: { st
   const fly = { ['--zx' as string]: `${vec.x}px`, ['--zy' as string]: `${vec.y}px` };
 
   return createPortal(
-    <div className="fixed inset-0 z-40 flex items-center justify-center px-5 pb-6 pt-[calc(var(--header-h)+12px)]" role="dialog" aria-modal="true" aria-labelledby="flow-dive-title">
+    <div
+      className="fixed inset-0 z-40 flex items-center justify-center px-5 pb-6 pt-[calc(var(--header-h)+12px)]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="flow-dive-title"
+      // a click anywhere outside the phone and its words goes back to the map
+      onClick={(e) => {
+        const t = e.target as Node;
+        if (!phone.current?.contains(t) && !info.current?.contains(t)) exit();
+      }}
+    >
       {/* a soft wash of light behind the phone and words, so they read over the map; no edges */}
       <div
         aria-hidden
         className={`pointer-events-none absolute left-1/2 top-1/2 h-[92vh] w-[min(1200px,110vw)] -translate-x-1/2 -translate-y-1/2 ${
-          dark ? 'bg-[radial-gradient(closest-side,rgba(1,32,38,0.78),rgba(1,32,38,0.5)_60%,rgba(1,32,38,0))]' : 'bg-[radial-gradient(closest-side,rgba(255,253,245,0.94),rgba(255,253,245,0.75)_55%,rgba(255,253,245,0))]'
+          dark
+            ? 'bg-[radial-gradient(closest-side,rgba(1,32,38,0.78),rgba(1,32,38,0.5)_60%,rgba(1,32,38,0))]'
+            : 'bg-[radial-gradient(closest-side,rgba(255,253,245,0.94),rgba(255,253,245,0.75)_55%,rgba(255,253,245,0))]'
         } ${phase === 'out' ? 'flow-fade-out' : 'flow-fade-in'}`}
       />
-      <div className="relative flex w-full max-w-[980px] flex-col items-center gap-5 md:flex-row md:justify-center md:gap-[clamp(2.5rem,5vw,5rem)]">
+      <div className="relative flex w-full max-w-[980px] flex-col items-center gap-5 md:flex-row-reverse md:justify-center md:gap-[clamp(2.5rem,5vw,5rem)]">
         <div ref={phone} className={phase === 'measure' ? 'opacity-0' : phase === 'in' ? 'flow-zoom-in' : 'flow-zoom-out'} style={fly}>
           <div className="flow-float">
             <Phone screen={s.screen} className="w-[min(42vw,190px,calc((100svh-430px)*0.47))] md:w-[clamp(200px,17vw,262px)]" />
           </div>
         </div>
 
-        <div className={`w-[min(92vw,420px)] text-center md:text-left ${phase === 'out' ? 'flow-fade-out' : 'flow-info-in'}`}>
+        <div ref={info} className={`w-[min(92vw,420px)] text-center md:text-left ${phase === 'out' ? 'flow-fade-out' : 'flow-info-in'}`}>
           <button type="button" onClick={() => exit()} className="mb-4 hidden items-center gap-1.5 text-sm font-bold text-ink-soft transition-colors hover:text-field md:inline-flex">
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M15 5l-7 7 7 7" />
@@ -189,7 +202,11 @@ export function FlowDive({ station, from, onExit, onSeason, dark = false }: { st
               {station.explore.label}
             </Link>
           </div>
-          <button type="button" onClick={() => exit()} className={`mt-4 text-sm font-bold underline underline-offset-4 md:hidden ${dark ? 'text-white/75 decoration-white/30' : 'text-ink-soft decoration-ink/20'}`}>
+          <button
+            type="button"
+            onClick={() => exit()}
+            className={`mt-4 text-sm font-bold underline underline-offset-4 md:hidden ${dark ? 'text-white/75 decoration-white/30' : 'text-ink-soft decoration-ink/20'}`}
+          >
             Back to the map
           </button>
         </div>

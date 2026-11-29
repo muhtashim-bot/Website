@@ -138,7 +138,7 @@ export function StoryVideo() {
         <div className="absolute inset-x-0 bottom-0 z-20 px-4 pb-7 text-white lg:hidden">
           {!isOutro && (
             <div className={`absolute inset-x-0 bottom-0 px-4 pb-7 ${beat === 0 ? '' : 'pointer-events-none'}`} style={{ opacity: 'calc(1 - var(--t) * 2)' }}>
-              <div className="mx-auto w-[min(100%,500px,calc((100svh-360px)*1.27))]" style={{ transform: 'translateX(calc(var(--t) * 30vw)) scale(calc(1 + var(--t) * 0.6))' }}>
+              <div className="mx-auto w-[min(100%,520px,calc((100svh-350px)*1.46))]" style={{ transform: 'translateX(calc(var(--t) * 30vw)) scale(calc(1 + var(--t) * 0.6))' }}>
                 <ServiceFlow onPick={goTo} compact dark />
               </div>
               <div data-flow-hide>
@@ -205,8 +205,16 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 function IntroStage({ onPick }: { onPick: (scene: string) => void }) {
   return (
-    <div className="relative flex h-[min(calc(100svh-var(--header-h)-24px),760px)] w-full items-center">
-      <div data-flow-hide className="relative z-[1] w-[min(400px,27vw)]" style={{ opacity: 'calc(1 - var(--t) * 2.4)', transform: 'translateX(calc(var(--t) * -3vw))' }}>
+    <div className="relative -ml-[clamp(1rem,3.5vw,4rem)] flex h-[min(calc(100svh-var(--header-h)-16px),780px)] w-full items-center gap-[clamp(1rem,2vw,2.5rem)]">
+      <div
+        className="w-[min(calc((100svh-var(--header-h)-36px)*1.52),64vw,1120px)] shrink-0"
+        style={{ transform: 'translateX(calc(var(--t) * 36vw)) scale(calc(1 + var(--t) * 0.9))', opacity: 'calc(1 - var(--t) * 1.7)' }}
+      >
+        <div className="lower-third">
+          <ServiceFlow onPick={onPick} />
+        </div>
+      </div>
+      <div data-flow-hide className="relative z-[1] w-[min(370px,26vw)] shrink-0" style={{ opacity: 'calc(1 - var(--t) * 2.4)', transform: 'translateX(calc(var(--t) * -3vw))' }}>
         <div className="lower-third">
           <p className="text-[0.95rem] font-bold text-field">What iFarmer does</p>
           <h1 className="mt-1 text-[clamp(1.8rem,2.7vw,2.7rem)] font-bold leading-[1.04] tracking-[-0.03em] text-ink">{intro.title}</h1>
@@ -226,16 +234,6 @@ function IntroStage({ onPick }: { onPick: (scene: string) => void }) {
             <Link href="#paths" className="btn-ghost bg-white/70">
               Find your path
             </Link>
-          </div>
-        </div>
-      </div>
-      <div className="absolute inset-y-0 right-[-1.5vw] flex items-center">
-        <div
-          className="w-[min(calc((100svh-var(--header-h)-40px)*1.875),68vw,1320px)]"
-          style={{ transform: 'translateX(calc(var(--t) * 30vw)) scale(calc(1 + var(--t) * 0.9))', opacity: 'calc(1 - var(--t) * 1.7)' }}
-        >
-          <div className="lower-third">
-            <ServiceFlow onPick={onPick} />
           </div>
         </div>
       </div>
