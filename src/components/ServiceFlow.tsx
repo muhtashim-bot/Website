@@ -16,7 +16,7 @@
  * Everything moves from one frame loop, which rests off screen, while a station is open, and from
  * the start for people who prefer reduced motion.
  */
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Cyl, GREEN, LEAF, LIME, PH, RING, r1, sector, stations, type O, type Station } from './flow/parts';
 import { FlowDive } from './flow/FlowDive';
@@ -35,8 +35,8 @@ const HB = HUB * SY;
 const RING_IN = 64;
 const RING_OUT = 92;
 const HUB_TOP = 10;
-const TURN = 6; // degrees a second: one turn a minute
-const G = 420; // the disc of farmland
+const TURN = 1.6; // degrees a second: one turn in nearly four minutes
+const G = 520; // how far the farmland reaches before it has faded away
 
 const VB = { x: -532, y: -402, w: 1064, h: 726 };
 const VBC = { x: -506, y: -400, w: 1012, h: 724 }; // phones: the whole disc, names kept on screen
@@ -126,7 +126,7 @@ const TRAIL: [number, number, number][] = [
   [22, 0.45, 5.5],
   [8, 1, 6],
 ];
-const SPEED = 120; // units a second
+const SPEED = 36; // units a second: an unhurried drift
 
 // where a streak's dashes sit at a moment in time: its head runs from one end of the pipe past the other
 const streakOffset = (l: number, len: number, begin: number, time: number) => {
@@ -160,15 +160,19 @@ function rng(seed: number) {
   };
 }
 // a tidy grid of fields, square to the pipes
+// the land fades out with distance from the farmer, the same however it has turned
 const FIELDS = (() => {
   const rand = rng(2026113001);
   const c = 76;
   const fills = ['#E6F2D6', '#DEEECB', '#EAF4DE', '#D9EBC3', '#E3F0D0', '#EFF3DD', '#E8F0D8'];
-  const out: { x: number; y: number; fill: string; rows: boolean }[] = [];
-  for (let x = -6; x < 6; x++) {
-    for (let y = -6; y < 6; y++) {
-      if (Math.hypot(x * c + c / 2, y * c + c / 2) > G + 30) continue;
-      out.push({ x: x * c + 3, y: y * c + 3, fill: fills[Math.floor(rand() * fills.length)], rows: rand() < 0.22 });
+  const out: { x: number; y: number; fill: string; rows: boolean; o: number }[] = [];
+  for (let x = -8; x < 8; x++) {
+    for (let y = -8; y < 8; y++) {
+      const d = Math.hypot(x * c + c / 2, y * c + c / 2);
+      const o = Math.min(1, Math.max(0, (G - d) / (G - 300)));
+      const fill = fills[Math.floor(rand() * fills.length)];
+      const rows = rand() < 0.22;
+      if (o > 0.04) out.push({ x: x * c + 3, y: y * c + 3, fill, rows, o: r1(o * o * 100) / 100 });
     }
   }
   return { c, out };
@@ -204,6 +208,21 @@ const coinAt = (k: number, time: number) => {
   return { transform: `translate(0 ${r1(-30 - 62 * u)})`, opacity: r1(o * 100) / 100 };
 };
 
+// the ring's segments in light, fresh greens: each top over a slightly deeper side
+const LIGHT: [string, string][] = [
+  ['#C9E8A6', '#AED68A'],
+  ['#E2F5C4', '#C9E4A6'],
+  ['#B8E08F', '#9DCB78'],
+  ['#EEFBD3', '#D4EBB0'],
+];
+const RING_TURN = 7.5; // degrees a second, the other way to the land: one turn in 48 seconds
+
+// light spreading out from the wheel: each ring of it grows and fades over five seconds
+const rippleAt = (k: number, time: number) => {
+  const u = (((time / 5 + k / 3) % 1) + 1) % 1;
+  return { transform: `scale(${r1((1 + u * 1.9) * 100) / 100})`, opacity: r1(Math.min(1, u * 6) * (1 - u) * (1 - u) * 100) / 100 };
+};
+
 function Hub({ on }: { on: boolean }) {
   const layers = Math.max(...RING.map((s) => s.h));
   return (
@@ -211,13 +230,18 @@ function Hub({ on }: { on: boolean }) {
       <ellipse cx="0" cy={-HUB_TOP / 2} rx={HA * 1.4} ry={HB * 1.4} fill="url(#lp-glow)" style={{ opacity: on ? 0.85 : 0, transition: 'opacity .4s' }} />
       <Cyl o={{ x: 0, y: 0, z: 0 }} x={0} y={0} z={0} r={HUB} h={HUB_TOP} top="#FFFFFF" side="url(#lp-plat)" rim="#E3EADF" />
       <g transform={`translate(0 ${-HUB_TOP}) scale(${SX} ${SY})`}>
-        <circle r={RING_OUT + 2} fill="#F3F7EF" />
+        <circle r={RING_OUT + 2} fill="#F7FBF2" />
         <circle r={RING_IN - 2} fill="#FFFFFF" />
       </g>
       {/* the revolving ring of services: every layer turns together */}
       {Array.from({ length: layers + 1 }, (_, k) => (
         <g key={k} transform={`translate(0 ${r1(-HUB_TOP - k * 1.8)}) scale(${SX} ${SY})`}>
-          <g data-spin="">{RING.map((s, i) => (k <= s.h ? <path key={i} d={sector(i, RING_IN, RING_OUT)} fill={k === s.h ? s.c : s.s} stroke={k === s.h ? 'none' : s.s} strokeWidth="1" /> : null))}</g>
+          <g data-spin="">
+            {RING.map((s, i) => {
+              const [top, side] = LIGHT[i % LIGHT.length];
+              return k <= s.h ? <path key={i} d={sector(i, RING_IN, RING_OUT)} fill={k === s.h ? top : side} stroke={k === s.h ? 'none' : side} strokeWidth="1" /> : null;
+            })}
+          </g>
         </g>
       ))}
       {/* the farmer at the centre, taka rising from him */}
@@ -259,10 +283,21 @@ function LoopDefs() {
           <stop offset="0" stopColor="#F4F8F1" />
           <stop offset="1" stopColor="#CFDBCB" />
         </linearGradient>
-        <linearGradient id="lp-rim" x1="0" x2="1">
-          <stop offset="0" stopColor="#E9EFE2" />
-          <stop offset="1" stopColor="#C4D3BD" />
-        </linearGradient>
+        <radialGradient id="lp-land">
+          <stop offset="0.5" stopColor="#EEF5E2" stopOpacity="1" />
+          <stop offset="1" stopColor="#EEF5E2" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="lp-halo">
+          <stop offset="0.35" stopColor="#E6FFA6" stopOpacity="0.75" />
+          <stop offset="0.65" stopColor="#E6FFA6" stopOpacity="0.32" />
+          <stop offset="1" stopColor="#E6FFA6" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="lp-ripple">
+          <stop offset="0.55" stopColor="#B9E866" stopOpacity="0" />
+          <stop offset="0.84" stopColor="#B9E866" stopOpacity="0.9" />
+          <stop offset="0.92" stopColor="#D9F7A0" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#D9F7A0" stopOpacity="0" />
+        </radialGradient>
         <linearGradient id="fl-sack" x1="0" y1="1" x2="1" y2="0">
           <stop offset="0" stopColor="#EADBB9" />
           <stop offset="1" stopColor="#C8B48A" />
@@ -323,7 +358,6 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
     },
     [pct],
   );
-  const clip = `lp-c${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
 
   const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -401,6 +435,7 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
       : [];
     const spins = el ? [...el.querySelectorAll<SVGGElement>('[data-spin]')] : [];
     const coins = el ? [...el.querySelectorAll<SVGGElement>('[data-coin]')] : [];
+    const ripples = el ? [...el.querySelectorAll<SVGEllipseElement>('[data-ripple]')] : [];
     const loop = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -408,8 +443,13 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
         clock.current += dt;
         const time = clock.current;
         for (const k of streaks) k.p.setAttribute('stroke-dashoffset', String(streakOffset(k.l, k.len, k.begin, time)));
-        const turn = `rotate(${r1((time * 360) / 34) % 360})`;
+        const turn = `rotate(${-r1((time * RING_TURN) % 360)})`;
         for (const g of spins) g.setAttribute('transform', turn);
+        ripples.forEach((g, k) => {
+          const c = rippleAt(k, time);
+          g.setAttribute('transform', c.transform);
+          g.setAttribute('opacity', String(c.opacity));
+        });
         coins.forEach((g, k) => {
           const c = coinAt(k, time);
           g.setAttribute('transform', c.transform);
@@ -478,24 +518,13 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
           role="group"
           aria-label="iFarmer's services, connected to the farmer at the centre"
         >
-          {/* the edge of the land, seen from the side, and its shadow */}
-          <ellipse cx="8" cy="34" rx={G * SX * 1.03} ry={G * SY * 1.06} fill="url(#lp-shade)" opacity="0.55" />
-          <ellipse cx="0" cy="12" rx={G * SX} ry={G * SY} fill="url(#lp-rim)" />
-
           {/* the turning land: fields, the farmer's yard, the pipes, their light and their sleeves */}
           <g ref={plane} transform={`scale(${SX} ${SY}) rotate(${TH0})`}>
-            <defs>
-              <clipPath id={clip}>
-                <circle r={G - 2} />
-              </clipPath>
-            </defs>
-            <circle r={G} fill="#EEF5E2" />
-            <g clipPath={`url(#${clip})`}>
-              {FIELDS.out.map((f, i) => (
-                <rect key={i} x={f.x} y={f.y} width={FIELDS.c - 6} height={FIELDS.c - 6} rx="6" fill={f.fill} />
-              ))}
-              <g opacity="0.16">{FIELDS.out.map((f, i) => (f.rows ? <rect key={i} x={f.x} y={f.y} width={FIELDS.c - 6} height={FIELDS.c - 6} rx="6" fill="url(#lp-rows)" /> : null))}</g>
-            </g>
+            <circle r={G + 40} fill="url(#lp-land)" />
+            {FIELDS.out.map((f, i) => (
+              <rect key={i} x={f.x} y={f.y} width={FIELDS.c - 6} height={FIELDS.c - 6} rx="6" fill={f.fill} opacity={f.o} />
+            ))}
+            <g opacity="0.16">{FIELDS.out.map((f, i) => (f.rows ? <rect key={i} x={f.x} y={f.y} width={FIELDS.c - 6} height={FIELDS.c - 6} rx="6" fill="url(#lp-rows)" opacity={f.o} /> : null))}</g>
             <circle r={HUB + 34} fill="#F3EFE0" />
             <circle r={HUB + 22} fill="none" stroke={LEAF} strokeWidth="2" strokeDasharray="3 9" strokeLinecap="round" opacity="0.55" />
             <g fill="none" stroke="#F1EDDA" strokeWidth="30" strokeLinejoin="round" strokeLinecap="round">
@@ -532,6 +561,12 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
               {SLEEVES.map((k, i) => (k.h ? <rect key={i} x={k.x - 4} y={k.y - 10.5} width="8" height="21" rx="2.5" /> : <rect key={i} x={k.x - 10.5} y={k.y - 4} width="21" height="8" rx="2.5" />))}
             </g>
           </g>
+
+          {/* a soft glow round the wheel, and rings of light spreading out from it and fading away */}
+          <ellipse rx={HA * 2.3} ry={HB * 2.3} fill="url(#lp-halo)" />
+          {[0, 1, 2].map((k) => (
+            <ellipse key={k} data-ripple={k} rx={HA * 1.05} ry={HB * 1.05} fill="url(#lp-ripple)" {...rippleAt(k, 0)} />
+          ))}
 
           {/* stations and the hub, back to front */}
           {order.split(',').map((id) => {
