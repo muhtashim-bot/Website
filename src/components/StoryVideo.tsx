@@ -64,7 +64,10 @@ export function StoryVideo() {
   const goTo = useCallback((sceneId: string) => {
     const section = sectionRef.current;
     if (!section) return;
-    const k = Math.max(0, beats.findIndex((b) => b.scene === sceneId));
+    const k = Math.max(
+      0,
+      beats.findIndex((b) => b.scene === sceneId),
+    );
     const top = section.getBoundingClientRect().top + window.scrollY;
     const total = section.offsetHeight - window.innerHeight;
     window.scrollTo({ top: top + (k / (N - 1)) * total, behavior: 'smooth' });
@@ -83,8 +86,15 @@ export function StoryVideo() {
         </div>
 
         {/* light from the left and the top: the story and the navigation sit on it */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 z-[6] hidden bg-[linear-gradient(90deg,rgba(255,253,245,0.97)_0%,rgba(255,253,245,0.95)_40%,rgba(255,253,245,0.88)_52%,rgba(255,253,245,0.7)_62%,rgba(255,253,245,0.4)_70%,rgba(255,253,245,0.12)_78%,rgba(255,253,245,0)_86%)] lg:block" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 z-[6] hidden bg-[linear-gradient(90deg,rgba(255,253,245,0)_55%,rgba(255,253,245,0.55)_66%,rgba(255,253,245,0.25)_76%,rgba(255,253,245,0)_86%)] lg:block" style={{ opacity: 'calc(1 - var(--t) * 2.5)' }} />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[6] hidden bg-[linear-gradient(90deg,rgba(255,253,245,0.97)_0%,rgba(255,253,245,0.95)_40%,rgba(255,253,245,0.88)_52%,rgba(255,253,245,0.7)_62%,rgba(255,253,245,0.4)_70%,rgba(255,253,245,0.12)_78%,rgba(255,253,245,0)_86%)] lg:block"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[6] hidden bg-[linear-gradient(90deg,rgba(255,253,245,0)_45%,rgba(255,253,245,0.8)_62%,rgba(255,253,245,0.84)_100%)] lg:block"
+          style={{ opacity: 'calc(1 - var(--t) * 2.5)' }}
+        />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-[6] h-[20%] bg-gradient-to-b from-[rgba(255,253,245,0.9)] via-[rgba(255,253,245,0.45)] to-transparent" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[6] h-[64%] bg-gradient-to-t from-[rgba(2,30,36,0.94)] via-[rgba(2,30,36,0.55)] to-transparent lg:hidden" />
 
@@ -128,7 +138,7 @@ export function StoryVideo() {
         <div className="absolute inset-x-0 bottom-0 z-20 px-4 pb-7 text-white lg:hidden">
           {!isOutro && (
             <div className={`absolute inset-x-0 bottom-0 px-4 pb-7 ${beat === 0 ? '' : 'pointer-events-none'}`} style={{ opacity: 'calc(1 - var(--t) * 2)' }}>
-              <div className="mx-auto w-[min(100%,500px,calc((100svh-360px)*1.33))]" style={{ transform: 'translateX(calc(var(--t) * 30vw)) scale(calc(1 + var(--t) * 0.6))' }}>
+              <div className="mx-auto w-[min(100%,500px,calc((100svh-360px)*1.27))]" style={{ transform: 'translateX(calc(var(--t) * 30vw)) scale(calc(1 + var(--t) * 0.6))' }}>
                 <ServiceFlow onPick={goTo} compact dark />
               </div>
               <div data-flow-hide>
@@ -195,16 +205,8 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 function IntroStage({ onPick }: { onPick: (scene: string) => void }) {
   return (
-    <div className="relative -ml-[clamp(0rem,1.5vw,2rem)] flex h-[min(calc(100svh-var(--header-h)-24px),720px)] items-center gap-[clamp(1.5rem,2.8vw,3rem)]">
-      <div
-        className="w-[min(calc((100svh-var(--header-h)-48px)*1.33),49vw,860px)] shrink-0"
-        style={{ transform: 'translateX(calc(var(--t) * 36vw)) scale(calc(1 + var(--t) * 0.9))', opacity: 'calc(1 - var(--t) * 1.7)' }}
-      >
-        <div className="lower-third">
-          <ServiceFlow onPick={onPick} />
-        </div>
-      </div>
-      <div data-flow-hide className="w-[min(360px,25vw)]" style={{ opacity: 'calc(1 - var(--t) * 2.4)', transform: 'translateX(calc(var(--t) * -3vw))' }}>
+    <div className="relative flex h-[min(calc(100svh-var(--header-h)-24px),760px)] w-full items-center">
+      <div data-flow-hide className="relative z-[1] w-[min(400px,27vw)]" style={{ opacity: 'calc(1 - var(--t) * 2.4)', transform: 'translateX(calc(var(--t) * -3vw))' }}>
         <div className="lower-third">
           <p className="text-[0.95rem] font-bold text-field">What iFarmer does</p>
           <h1 className="mt-1 text-[clamp(1.8rem,2.7vw,2.7rem)] font-bold leading-[1.04] tracking-[-0.03em] text-ink">{intro.title}</h1>
@@ -227,6 +229,16 @@ function IntroStage({ onPick }: { onPick: (scene: string) => void }) {
           </div>
         </div>
       </div>
+      <div className="absolute inset-y-0 right-[-1.5vw] flex items-center">
+        <div
+          className="w-[min(calc((100svh-var(--header-h)-40px)*1.875),68vw,1320px)]"
+          style={{ transform: 'translateX(calc(var(--t) * 30vw)) scale(calc(1 + var(--t) * 0.9))', opacity: 'calc(1 - var(--t) * 1.7)' }}
+        >
+          <div className="lower-third">
+            <ServiceFlow onPick={onPick} />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -238,7 +250,10 @@ function Backdrop({ scene, mobile, reduced }: { scene: string; mobile: boolean; 
   const [armed, setArmed] = useState<Set<string>>(() => new Set());
   useEffect(() => {
     const i = ORDER.indexOf(scene);
-    const near = [ORDER[i - 1], ORDER[i], ORDER[i + 1]].filter(Boolean).map((s) => sceneMedia[s]?.clip).filter(Boolean) as string[];
+    const near = [ORDER[i - 1], ORDER[i], ORDER[i + 1]]
+      .filter(Boolean)
+      .map((s) => sceneMedia[s]?.clip)
+      .filter(Boolean) as string[];
     setArmed((prev) => (near.every((k) => prev.has(k)) ? prev : new Set([...prev, ...near])));
   }, [scene]);
   const photos = Object.entries(sceneMedia).filter(([, m]) => m.photo);
@@ -369,28 +384,32 @@ function StepsArc({ beatIdx, onPick }: { beatIdx: number; onPick: (scene: string
           );
         })}
         {/* the front of the half circle: the current service */}
-        <span aria-hidden className="absolute h-[22px] w-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-field bg-lime shadow-[0_0_0_7px_rgba(136,187,65,0.22)]" style={{ left: R, top: 0 }} />
+        <span
+          aria-hidden
+          className="absolute h-[22px] w-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-field bg-lime shadow-[0_0_0_7px_rgba(136,187,65,0.22)]"
+          style={{ left: R, top: 0 }}
+        />
         <span aria-hidden className="absolute h-[2px] -translate-y-1/2 bg-field/40" style={{ left: R + 14, top: 0, width: 26 }} />
       </div>
 
       {/* the story for this step */}
       <div className="absolute w-[min(380px,27vw)] -translate-y-1/2" style={{ left: cx + R + 46, top: cy }}>
-       <div key={scene.id} className="lower-third">
-        <p className="text-[0.95rem] font-bold text-field">{scene.service}</p>
-        <h2 className="mt-1 text-[clamp(1.7rem,2.5vw,2.4rem)] font-bold leading-[1.06] tracking-tight text-ink">{scene.title}</h2>
-        <p className="mt-3 line-clamp-4 text-[1rem] leading-relaxed text-ink-soft">{scene.body}</p>
-        <p key={b.id} className="thread-open mt-3 text-[0.95rem] text-ink-soft">
-          <span className="font-bold text-ink">In {b.app}:</span> {lower(b.does)}
-        </p>
-        <div className="mt-3 hidden [@media(min-height:860px)]:block">
-          <Channels items={scene.channels} />
+        <div key={scene.id} className="lower-third">
+          <p className="text-[0.95rem] font-bold text-field">{scene.service}</p>
+          <h2 className="mt-1 text-[clamp(1.7rem,2.5vw,2.4rem)] font-bold leading-[1.06] tracking-tight text-ink">{scene.title}</h2>
+          <p className="mt-3 line-clamp-4 text-[1rem] leading-relaxed text-ink-soft">{scene.body}</p>
+          <p key={b.id} className="thread-open mt-3 text-[0.95rem] text-ink-soft">
+            <span className="font-bold text-ink">In {b.app}:</span> {lower(b.does)}
+          </p>
+          <div className="mt-3 hidden [@media(min-height:860px)]:block">
+            <Channels items={scene.channels} />
+          </div>
+          {scene.more && (
+            <Link href={scene.more.href} className="mt-4 inline-block font-bold text-field underline decoration-2 underline-offset-4 hover:text-ink">
+              {scene.more.label}
+            </Link>
+          )}
         </div>
-        {scene.more && (
-          <Link href={scene.more.href} className="mt-4 inline-block font-bold text-field underline decoration-2 underline-offset-4 hover:text-ink">
-            {scene.more.label}
-          </Link>
-        )}
-       </div>
       </div>
     </div>
   );
