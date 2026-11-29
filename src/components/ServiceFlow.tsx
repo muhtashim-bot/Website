@@ -1,19 +1,20 @@
 'use client';
 
 /*
- * "Loop" version of the homepage opener: a turntable. A disc of flat farmland, seen from above at a
- * slant, revolves slowly round the farmer at its centre. iFarmer's eight services stand spread out
- * over it, upright, riding round with the land; glass pipes run from each of them to the farmer,
- * some straight, some turning a corner, some sweeping in a curve. Slow streaks of light fade along
- * the pipes: value travelling to the farmer in green, and from the farmer in amber. At the centre a
- * ring of services revolves round the farmer, and taka rises from him.
+ * "Loop" version of the homepage opener. iFarmer's eight services sit spread out over a disc of
+ * flat farmland, seen from above at a slant, that revolves slowly round the farmer at its centre.
+ * Glass pipes join them to the farmer: one long spine through the hub, with branches turning at
+ * right angles to each station. Short streaks of light run along the pipes, fading behind them:
+ * value travelling to the farmer in green, and from the farmer in amber. At the centre a ring of
+ * services revolves round the farmer, and taka rises from him.
  *
- * Pointing at a station slows the turntable to a stop so it can be read and clicked; clicking one
- * zooms into it and brings up that service's phone carousel (FlowDive).
+ * The land, its pipes and their light live in one plane that a single transform turns; the stations
+ * stay upright, are placed each frame from the same angle, and are drawn back to front. Pointing at
+ * a station eases the turning to a stop so it can be read; clicking one zooms into it and brings up
+ * that service's phone carousel (FlowDive).
  *
- * The land, the pipes and the streaks live in one plane that a single transform turns; the stations
- * and their labels are placed each frame from the same angle and drawn back to front. Everything
- * that moves pauses off screen, while a station is open, and from the start for reduced motion.
+ * Everything moves from one frame loop, which rests off screen, while a station is open, and from
+ * the start for people who prefer reduced motion.
  */
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -35,81 +36,85 @@ const RING_IN = 64;
 const RING_OUT = 92;
 const HUB_TOP = 10;
 const TURN = 6; // degrees a second: one turn a minute
+const G = 420; // the disc of farmland
 
-/* ---------- where the services stand, and how their pipes run ---------- */
+const VB = { x: -532, y: -402, w: 1064, h: 726 };
+const VBC = { x: -506, y: -400, w: 1012, h: 724 }; // phones: the whole disc, names kept on screen
+
+/* ---------- the network, on the ground ---------- */
 
 type Pt = [number, number];
-type Kind = 'straight' | 'curve' | 'elbow';
-const SPOTS: { id: string; r: number; a: number; kind: Kind; bend?: number }[] = [
-  { id: 'finance', r: 318, a: -160, kind: 'curve', bend: 0.34 },
-  { id: 'inputs', r: 248, a: -112, kind: 'straight' },
-  { id: 'advice', r: 336, a: -64, kind: 'elbow' },
-  { id: 'insurance', r: 268, a: -20, kind: 'curve', bend: -0.32 },
-  { id: 'market', r: 330, a: 26, kind: 'straight' },
-  { id: 'center', r: 242, a: 70, kind: 'elbow' },
-  { id: 'paid', r: 326, a: 115, kind: 'curve', bend: 0.3 },
-  { id: 'next', r: 262, a: 158, kind: 'straight' },
+// along the spine and then straight across to the station
+const off = (x: number, y: number): Pt[] =>
+  y === 0
+    ? [
+        [0, 0],
+        [x, 0],
+      ]
+    : [
+        [0, 0],
+        [x, 0],
+        [x, y],
+      ];
+const SPOTS: { id: string; x: number; y: number }[] = [
+  { id: 'finance', x: -196, y: -258 },
+  { id: 'inputs', x: 129, y: -292 },
+  { id: 'advice', x: 282, y: -204 },
+  { id: 'insurance', x: 372, y: 0 },
+  { id: 'market', x: 200, y: 251 },
+  { id: 'center', x: -130, y: 278 },
+  { id: 'paid', x: -282, y: 217 },
+  { id: 'next', x: -372, y: 0 },
 ];
-const G = 410; // the disc of farmland
-const VB = { x: -508, y: -372, w: 1016, h: 668 };
-const VBC = { x: -430, y: -330, w: 860, h: 590 }; // phones: the same scene, a little tighter
+const JOINTS: Pt[] = [
+  [-282, 0],
+  [-196, 0],
+  [-130, 0],
+  [129, 0],
+  [200, 0],
+  [282, 0],
+];
 
-// a pipe as a run of points, so it can be measured, reversed and extended alike
-function sample(r: number, a: number, kind: Kind, bend = 0): Pt[] {
-  const x = r * Math.cos((a * Math.PI) / 180);
-  const y = r * Math.sin((a * Math.PI) / 180);
-  if (kind === 'straight')
-    return [
-      [0, 0],
-      [x, y],
-    ];
-  if (kind === 'curve') {
-    const cx = x / 2 - y * bend;
-    const cy = y / 2 + x * bend;
-    return Array.from({ length: 25 }, (_, i) => {
-      const t = i / 24;
-      return [2 * (1 - t) * t * cx + t * t * x, 2 * (1 - t) * t * cy + t * t * y] as Pt;
-    });
+const ELBOW = 22;
+// a polyline with its right angles rounded off, and its length
+function pipe(pts: Pt[]) {
+  let d = `M ${pts[0][0]} ${pts[0][1]}`;
+  let len = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const [px, py] = pts[i - 1];
+    const [x, y] = pts[i];
+    len += Math.hypot(x - px, y - py);
+    if (i < pts.length - 1) {
+      const [nx, ny] = pts[i + 1];
+      const l1 = Math.hypot(x - px, y - py);
+      const l2 = Math.hypot(nx - x, ny - y);
+      const r = Math.min(ELBOW, l1 / 2, l2 / 2);
+      d += ` L ${r1(x - ((x - px) / l1) * r)} ${r1(y - ((y - py) / l1) * r)} Q ${x} ${y} ${r1(x + ((nx - x) / l2) * r)} ${r1(y + ((ny - y) / l2) * r)}`;
+      len -= r * (2 - 1.1478);
+    } else d += ` L ${x} ${y}`;
   }
-  // out along the land's grain the long way, a rounded corner well clear of the hub, then across
-  const k = 34;
-  const swap = Math.abs(y) > Math.abs(x);
-  const [u, v] = swap ? [y, x] : [x, y];
-  const su = Math.sign(u);
-  const sv = Math.sign(v);
-  const pts: Pt[] = [
-    [0, 0],
-    [u - su * k, 0],
-  ];
-  for (let i = 1; i < 8; i++) {
-    const t = (i / 8) * (Math.PI / 2);
-    pts.push([u - su * k + su * k * Math.sin(t), sv * k - sv * k * Math.cos(t)]);
-  }
-  pts.push([u, sv * k], [u, v]);
-  return swap ? pts.map(([p, q]) => [q, p] as Pt) : pts;
+  return { d, len };
 }
-const lengthOf = (p: Pt[]) => p.reduce((s, q, i) => (i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0), 0);
-const toD = (p: Pt[]) => `M ${p.map((q) => `${r1(q[0])} ${r1(q[1])}`).join(' L ')}`;
 
 const ROUTES = SPOTS.map((sp) => {
   const s = stations.find((t) => t.id === sp.id)!;
-  const pts = sample(sp.r, sp.a, sp.kind, sp.bend);
-  // drawn the way the value travels: to the farmer, or out from the farmer
-  const run = s.flow === 'in' ? [...pts].reverse() : pts;
-  return { ...sp, s, pts, d: toD(run), len: lengthOf(pts) };
+  const route = off(sp.x, sp.y);
+  // each pipe is drawn the way its value travels: to the farmer, or out from the farmer
+  const { d, len } = pipe(s.flow === 'in' ? [...route].reverse() : route);
+  return { ...sp, s, route, d, len, r: Math.hypot(sp.x, sp.y), a: (Math.atan2(sp.y, sp.x) * 180) / Math.PI };
 });
-// two pipes carry on past their stations and off the land, out to the rest of the country
-const EXTRA = ['advice', 'paid'].map((id) => {
-  const p = ROUTES.find((t) => t.id === id)!.pts;
-  const [x0, y0] = p[p.length - 2];
-  const [x1, y1] = p[p.length - 1];
-  const l = Math.hypot(x1 - x0, y1 - y0);
-  const run: Pt[] = [
-    [x1 + ((x1 - x0) / l) * 190, y1 + ((y1 - y0) / l) * 190],
-    [x1, y1],
-  ];
-  return { d: toD(run), len: 190 };
-});
+
+// sleeves where the pipes meet the stations and the hub
+const SLEEVES = [
+  ...ROUTES.map((t) => {
+    const [px, py] = t.route[t.route.length - 2];
+    const h = py === t.y;
+    const s = h ? Math.sign(t.x - px) : Math.sign(t.y - py);
+    return h ? { x: t.x - s * (PLAT + 5), y: t.y, h } : { x: t.x, y: t.y - s * (PLAT + 5), h };
+  }),
+  { x: HUB + 4, y: 0, h: true },
+  { x: -HUB - 4, y: 0, h: true },
+];
 
 /* ---------- streaks of light ---------- */
 
@@ -121,7 +126,7 @@ const TRAIL: [number, number, number][] = [
   [22, 0.45, 5.5],
   [8, 1, 6],
 ];
-const SPEED = 38; // units a second: an unhurried walk along the pipes
+const SPEED = 120; // units a second
 
 // where a streak's dashes sit at a moment in time: its head runs from one end of the pipe past the other
 const streakOffset = (l: number, len: number, begin: number, time: number) => {
@@ -154,15 +159,16 @@ function rng(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+// a tidy grid of fields, square to the pipes
 const FIELDS = (() => {
-  const rand = rng(2026113002);
-  const c = 78;
-  const fills = ['#E3F1D1', '#DAECC4', '#E8F3DA', '#D3E8BA', '#E0EFCB', '#EDF2D9', '#E5EED3'];
+  const rand = rng(2026113001);
+  const c = 76;
+  const fills = ['#E6F2D6', '#DEEECB', '#EAF4DE', '#D9EBC3', '#E3F0D0', '#EFF3DD', '#E8F0D8'];
   const out: { x: number; y: number; fill: string; rows: boolean }[] = [];
   for (let x = -6; x < 6; x++) {
     for (let y = -6; y < 6; y++) {
-      if (Math.hypot(x * c + c / 2, y * c + c / 2) > G + 20) continue;
-      out.push({ x: x * c + 3, y: y * c + 3, fill: fills[Math.floor(rand() * fills.length)], rows: rand() < 0.25 });
+      if (Math.hypot(x * c + c / 2, y * c + c / 2) > G + 30) continue;
+      out.push({ x: x * c + 3, y: y * c + 3, fill: fills[Math.floor(rand() * fills.length)], rows: rand() < 0.22 });
     }
   }
   return { c, out };
@@ -203,7 +209,6 @@ function Hub({ on }: { on: boolean }) {
   return (
     <g>
       <ellipse cx="0" cy={-HUB_TOP / 2} rx={HA * 1.4} ry={HB * 1.4} fill="url(#lp-glow)" style={{ opacity: on ? 0.85 : 0, transition: 'opacity .4s' }} />
-      <ellipse cx="5" cy="8" rx={HA * 1.08} ry={HB * 1.12} fill="url(#lp-shade)" />
       <Cyl o={{ x: 0, y: 0, z: 0 }} x={0} y={0} z={0} r={HUB} h={HUB_TOP} top="#FFFFFF" side="url(#lp-plat)" rim="#E3EADF" />
       <g transform={`translate(0 ${-HUB_TOP}) scale(${SX} ${SY})`}>
         <circle r={RING_OUT + 2} fill="#F3F7EF" />
@@ -282,10 +287,6 @@ function LoopDefs() {
           <stop offset="0" stopColor="rgba(221,255,128,0.9)" />
           <stop offset="1" stopColor="rgba(221,255,128,0)" />
         </radialGradient>
-        <radialGradient id="lp-fade">
-          <stop offset="0.78" stopColor="#FFFFFF" />
-          <stop offset="1" stopColor="#000000" />
-        </radialGradient>
         <pattern id="lp-rows" width="10" height="10" patternUnits="userSpaceOnUse">
           <rect width="10" height="4" fill="#7FAF45" />
         </pattern>
@@ -298,9 +299,9 @@ function LoopDefs() {
 /* ---------- the scene ---------- */
 
 type Route = (typeof ROUTES)[number];
-const at = (sp: { r: number; a: number }, th: number): Pt => {
-  const a = ((sp.a + th) * Math.PI) / 180;
-  return [sp.r * Math.cos(a) * SX, sp.r * Math.sin(a) * SY];
+const at = (t: { r: number; a: number }, th: number): Pt => {
+  const a = ((t.a + th) * Math.PI) / 180;
+  return [t.r * Math.cos(a) * SX, t.r * Math.sin(a) * SY];
 };
 const depth = (th: number) =>
   [...ROUTES.map((t) => ({ id: t.id, y: at(t, th)[1] })), { id: 'hub', y: 0 }]
@@ -308,10 +309,13 @@ const depth = (th: number) =>
     .map((p) => p.id)
     .join(',');
 const TH0 = 0;
+// a label sits centred over its station, leaning inwards as the station nears either edge
+const lean = (left: number) => `translate(${-Math.round(Math.min(100, Math.max(0, ((left - 6) / 88) * 100)))}%, -100%)`;
 
 export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?: (scene: string) => void; dark?: boolean; compact?: boolean }) {
   const box = compact ? VBC : VB;
-  const pct = useCallback((sx: number, sy: number) => ({ left: ((sx - box.x) / box.w) * 100, top: ((sy - box.y) / box.h) * 100 }), [box]);
+  // rounded, so the server's markup and the browser's agree on where each label sits
+  const pct = useCallback((sx: number, sy: number) => ({ left: Math.round(((sx - box.x) / box.w) * 1e5) / 1e3, top: Math.round(((sy - box.y) / box.h) * 1e5) / 1e3 }), [box]);
   const labelAt = useCallback(
     (t: Route, th: number) => {
       const [sx, sy] = at(t, th);
@@ -319,7 +323,7 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
     },
     [pct],
   );
-  const mask = `lp-m${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const clip = `lp-c${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
 
   const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -348,13 +352,13 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
     return () => io.disconnect();
   }, []);
 
-  // the turntable keeps going unless someone is pointing at a station, one is open, or it is off screen
+  // the land keeps turning unless someone is pointing at a station, one is open, or it is off screen
   useEffect(() => {
     live.current = seen && !dive && !(hot && hot !== 'hub') && !still.current;
     flowing.current = seen && !dive && !still.current;
     const s = svg.current;
     if (!s) return;
-    if (seen && !dive && !still.current) s.unpauseAnimations();
+    if (flowing.current) s.unpauseAnimations();
     else s.pauseAnimations();
   }, [seen, dive, hot]);
 
@@ -370,19 +374,21 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
           const p = labelAt(t, th);
           l.style.left = `${p.left}%`;
           l.style.top = `${p.top}%`;
+          if (compact) l.style.transform = lean(p.left);
         }
       }
       const o = depth(th);
       setOrder((prev) => (prev === o ? prev : o));
     },
-    [labelAt],
+    [labelAt, compact],
   );
 
-  // after any re-render, put everything back where the turntable has got to
+  // after any re-render, put everything back where the land has turned to
   useLayoutEffect(() => {
     place(theta.current);
   });
 
+  // one frame loop moves it all: the turning land, the streaks, the hub's ring and the rising taka
   useEffect(() => {
     let raf = 0;
     let last = performance.now();
@@ -476,42 +482,37 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
           <ellipse cx="8" cy="34" rx={G * SX * 1.03} ry={G * SY * 1.06} fill="url(#lp-shade)" opacity="0.55" />
           <ellipse cx="0" cy="12" rx={G * SX} ry={G * SY} fill="url(#lp-rim)" />
 
-          {/* the turning land: fields, the farmer's yard, pipes and their light */}
+          {/* the turning land: fields, the farmer's yard, the pipes, their light and their sleeves */}
           <g ref={plane} transform={`scale(${SX} ${SY}) rotate(${TH0})`}>
             <defs>
-              <clipPath id={mask}>
+              <clipPath id={clip}>
                 <circle r={G - 2} />
               </clipPath>
             </defs>
             <circle r={G} fill="#EEF5E2" />
-            <g clipPath={`url(#${mask})`}>
+            <g clipPath={`url(#${clip})`}>
               {FIELDS.out.map((f, i) => (
-                <rect key={i} x={f.x} y={f.y} width={FIELDS.c - 6} height={FIELDS.c - 6} rx="7" fill={f.fill} />
+                <rect key={i} x={f.x} y={f.y} width={FIELDS.c - 6} height={FIELDS.c - 6} rx="6" fill={f.fill} />
               ))}
-              <g opacity="0.16">{FIELDS.out.map((f, i) => (f.rows ? <rect key={i} x={f.x} y={f.y} width={FIELDS.c - 6} height={FIELDS.c - 6} rx="7" fill="url(#lp-rows)" /> : null))}</g>
+              <g opacity="0.16">{FIELDS.out.map((f, i) => (f.rows ? <rect key={i} x={f.x} y={f.y} width={FIELDS.c - 6} height={FIELDS.c - 6} rx="6" fill="url(#lp-rows)" /> : null))}</g>
             </g>
             <circle r={HUB + 34} fill="#F3EFE0" />
-            <circle r={HUB + 20} fill="none" stroke={LEAF} strokeWidth="2" strokeDasharray="3 9" strokeLinecap="round" opacity="0.55" />
-
-            {/* pipes running on to the edge of the land */}
-            <g fill="none" strokeLinecap="butt" strokeLinejoin="round" clipPath={`url(#${mask})`}>
-              {EXTRA.map((e, i) => (
-                <g key={i}>
-                  <path d={e.d} stroke="#A9BEA3" strokeWidth="17" />
-                  <path d={e.d} stroke="#F2F7EF" strokeWidth="13" />
-                  <Streak d={e.d} len={e.len} color={OUT} begin={i * 0.5} />
-                </g>
+            <circle r={HUB + 22} fill="none" stroke={LEAF} strokeWidth="2" strokeDasharray="3 9" strokeLinecap="round" opacity="0.55" />
+            <g fill="none" stroke="#F1EDDA" strokeWidth="30" strokeLinejoin="round" strokeLinecap="round">
+              {ROUTES.map((t) => (
+                <path key={t.id} d={t.d} />
               ))}
             </g>
-            <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+
+            <g fill="none" strokeLinejoin="round" strokeLinecap="round">
               {ROUTES.map((t) => (
-                <path key={t.id} d={t.d} stroke="rgba(2,43,54,0.07)" strokeWidth="24" />
+                <path key={t.id} d={t.d} stroke="rgba(2,43,54,0.07)" strokeWidth="21" />
               ))}
               {ROUTES.map((t) => (
-                <path key={t.id} d={t.d} stroke="#A9BEA3" strokeWidth="17" />
+                <path key={t.id} d={t.d} stroke="#A9BEA3" strokeWidth="15" />
               ))}
               {ROUTES.map((t) => (
-                <path key={t.id} d={t.d} stroke="#F2F7EF" strokeWidth="13" />
+                <path key={t.id} d={t.d} stroke="#F2F7EF" strokeWidth="12" />
               ))}
               {ROUTES.map((t, i) => {
                 const color = t.s.flow === 'in' ? IN : OUT;
@@ -523,6 +524,12 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
                   </g>
                 );
               })}
+            </g>
+            <g fill="#F7FAF5" stroke="#A9BEA3" strokeWidth="1.6">
+              {JOINTS.map(([x, y], i) => (
+                <rect key={i} x={x - 10} y={y - 9.5} width="20" height="19" rx="5" />
+              ))}
+              {SLEEVES.map((k, i) => (k.h ? <rect key={i} x={k.x - 4} y={k.y - 10.5} width="8" height="21" rx="2.5" /> : <rect key={i} x={k.x - 10.5} y={k.y - 4} width="21" height="8" rx="2.5" />))}
             </g>
           </g>
 
@@ -583,15 +590,14 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
           })}
         </svg>
 
-        {/* a line under the wheel, on the farmer's yard (phones have the words just below) */}
+        {/* a line under the wheel, on the farmer's yard (on phones the words sit just below the scene) */}
         {!compact && (
           <div className="pointer-events-none absolute -translate-x-1/2 text-center" style={{ left: `${hubText.left}%`, top: `${hubText.top}%` }}>
-            <p className={`whitespace-nowrap font-bold leading-tight text-ink [text-shadow:0_0_6px_#F3EFE0,0_0_3px_#F3EFE0] ${compact ? 'text-[0.56rem]' : 'text-[clamp(0.66rem,0.8vw,0.8rem)]'}`}>
-              The farmer, at the centre
-            </p>
-            {!compact && <p className="whitespace-nowrap text-[clamp(0.58rem,0.66vw,0.68rem)] font-semibold leading-tight text-field [text-shadow:0_0_6px_#F3EFE0]">Every service connects to them</p>}
+            <p className="whitespace-nowrap text-[clamp(0.66rem,0.8vw,0.8rem)] font-bold leading-tight text-ink [text-shadow:0_0_6px_#F3EFE0,0_0_3px_#F3EFE0]">The farmer, at the centre</p>
+            <p className="whitespace-nowrap text-[clamp(0.58rem,0.66vw,0.68rem)] font-semibold leading-tight text-field [text-shadow:0_0_6px_#F3EFE0]">Every service connects to them</p>
           </div>
         )}
+
         {/* each station's name rides above it */}
         {ROUTES.map((t) => {
           const on = activeId === t.s.id;
@@ -610,7 +616,7 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
               className={`absolute -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-xl bg-white text-center ring-1 transition-shadow duration-300 ${compact ? 'px-1.5 py-0.5' : 'px-2.5 py-1'} ${
                 on ? 'z-[2] ring-leaf shadow-[0_0_0_3px_rgba(221,255,128,0.75),0_10px_24px_-10px_rgba(2,43,54,0.45)]' : 'z-[1] ring-ink/[0.07] shadow-[0_8px_20px_-12px_rgba(2,43,54,0.45)]'
               }`}
-              style={{ left: `${p.left}%`, top: `${p.top}%` }}
+              style={{ left: `${p.left}%`, top: `${p.top}%`, transform: compact ? lean(p.left) : undefined }}
             >
               <span className={`block font-bold leading-tight text-field ${compact ? 'text-[0.56rem]' : 'text-[clamp(0.68rem,0.82vw,0.82rem)]'}`}>{t.s.label}</span>
               {!compact && <span className="block text-[clamp(0.58rem,0.66vw,0.68rem)] font-semibold leading-tight text-ink-mute">{t.s.via}</span>}

@@ -138,7 +138,7 @@ export function StoryVideo() {
         <div className="absolute inset-x-0 bottom-0 z-20 px-4 pb-7 text-white lg:hidden">
           {!isOutro && (
             <div className={`absolute inset-x-0 bottom-0 px-4 pb-7 ${beat === 0 ? '' : 'pointer-events-none'}`} style={{ opacity: 'calc(1 - var(--t) * 2)' }}>
-              <div className="mx-auto w-[min(100%,520px,calc((100svh-350px)*1.46))]" style={{ transform: 'translateX(calc(var(--t) * 30vw)) scale(calc(1 + var(--t) * 0.6))' }}>
+              <div className="mx-auto w-[min(100%,540px,calc((100svh-340px)*1.4))]" style={{ transform: 'translateX(calc(var(--t) * 30vw)) scale(calc(1 + var(--t) * 0.6))' }}>
                 <ServiceFlow onPick={goTo} compact dark />
               </div>
               <div data-flow-hide>
@@ -207,7 +207,7 @@ function IntroStage({ onPick }: { onPick: (scene: string) => void }) {
   return (
     <div className="relative -ml-[clamp(1rem,3.5vw,4rem)] flex h-[min(calc(100svh-var(--header-h)-16px),780px)] w-full items-center gap-[clamp(1rem,2vw,2.5rem)]">
       <div
-        className="w-[min(calc((100svh-var(--header-h)-36px)*1.52),64vw,1120px)] shrink-0"
+        className="w-[min(calc((100svh-var(--header-h)-36px)*1.46),64vw,1120px)] shrink-0"
         style={{ transform: 'translateX(calc(var(--t) * 36vw)) scale(calc(1 + var(--t) * 0.9))', opacity: 'calc(1 - var(--t) * 1.7)' }}
       >
         <div className="lower-third">
