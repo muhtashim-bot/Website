@@ -66,14 +66,6 @@ const SPOTS: { id: string; x: number; y: number }[] = [
   { id: 'paid', x: -282, y: 217 },
   { id: 'next', x: -372, y: 0 },
 ];
-const JOINTS: Pt[] = [
-  [-282, 0],
-  [-196, 0],
-  [-130, 0],
-  [129, 0],
-  [200, 0],
-  [282, 0],
-];
 
 const ELBOW = 22;
 // a polyline with its right angles rounded off, and its length
@@ -103,18 +95,6 @@ const ROUTES = SPOTS.map((sp) => {
   const { d, len } = pipe(s.flow === 'in' ? [...route].reverse() : route);
   return { ...sp, s, route, d, len, r: Math.hypot(sp.x, sp.y), a: (Math.atan2(sp.y, sp.x) * 180) / Math.PI };
 });
-
-// sleeves where the pipes meet the stations and the hub
-const SLEEVES = [
-  ...ROUTES.map((t) => {
-    const [px, py] = t.route[t.route.length - 2];
-    const h = py === t.y;
-    const s = h ? Math.sign(t.x - px) : Math.sign(t.y - py);
-    return h ? { x: t.x - s * (PLAT + 5), y: t.y, h } : { x: t.x, y: t.y - s * (PLAT + 5), h };
-  }),
-  { x: HUB + 4, y: 0, h: true },
-  { x: -HUB - 4, y: 0, h: true },
-];
 
 /* ---------- streaks of light ---------- */
 
@@ -299,12 +279,12 @@ function LoopDefs() {
           <stop offset="1" stopColor="#D9F7A0" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="fl-sack" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stopColor="#EADBB9" />
-          <stop offset="1" stopColor="#C8B48A" />
+          <stop offset="0" stopColor="#F5DDA6" />
+          <stop offset="1" stopColor="#DDB06A" />
         </linearGradient>
         <linearGradient id="fl-soil" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stopColor="#8E6B47" />
-          <stop offset="1" stopColor="#6A4F34" />
+          <stop offset="0" stopColor="#9C6A3A" />
+          <stop offset="1" stopColor="#734A24" />
         </linearGradient>
         <linearGradient id="fl-pole" x1="0" x2="1">
           <stop offset="0" stopColor="#F1F5EE" />
@@ -351,6 +331,15 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
   const box = compact ? VBC : VB;
   // rounded, so the server's markup and the browser's agree on where each label sits
   const pct = useCallback((sx: number, sy: number) => ({ left: Math.round(((sx - box.x) / box.w) * 1e5) / 1e3, top: Math.round(((sy - box.y) / box.h) * 1e5) / 1e3 }), [box]);
+  // the hover card hangs under a station at the back, and sits over the name of one at the front
+  const tipAt = useCallback(
+    (t: Route, th: number) => {
+      const [sx, sy] = at(t, th);
+      const up = sy > 60;
+      return { ...pct(sx, up ? sy - PH - t.s.tall - 64 : sy + PB + 12), up };
+    },
+    [pct],
+  );
   const labelAt = useCallback(
     (t: Route, th: number) => {
       const [sx, sy] = at(t, th);
@@ -370,6 +359,8 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
   const flowing = useRef(true);
   const clock = useRef(0);
   const still = useRef(false);
+  const tip = useRef<HTMLDivElement>(null);
+  const hotRef = useRef<string | null>(null);
 
   const [hot, setHot] = useState<string | null>(null);
   const [tour, setTour] = useState(0);
@@ -388,6 +379,7 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
 
   // the land keeps turning unless someone is pointing at a station, one is open, or it is off screen
   useEffect(() => {
+    hotRef.current = hot;
     live.current = seen && !dive && !(hot && hot !== 'hub') && !still.current;
     flowing.current = seen && !dive && !still.current;
     const s = svg.current;
@@ -411,10 +403,16 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
           if (compact) l.style.transform = lean(p.left);
         }
       }
+      const h = hotRef.current && ROUTES.find((t) => t.id === hotRef.current);
+      if (h && tip.current) {
+        const p = tipAt(h, th);
+        tip.current.style.left = `${p.left}%`;
+        tip.current.style.top = `${p.top}%`;
+      }
       const o = depth(th);
       setOrder((prev) => (prev === o ? prev : o));
     },
-    [labelAt, compact],
+    [labelAt, tipAt, compact],
   );
 
   // after any re-render, put everything back where the land has turned to
@@ -494,6 +492,8 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
   useEffect(() => () => document.documentElement.classList.remove('flow-diving'), []);
 
   const activeId = hot ?? stations[tour].id;
+  const hovered = hot && hot !== 'hub' && !dive ? ROUTES.find((t) => t.id === hot) : undefined;
+  const tipPos = hovered ? tipAt(hovered, theta.current) : null;
   const hubText = pct(0, HB + 4);
   const byId = Object.fromEntries(ROUTES.map((t) => [t.id, t]));
 
@@ -553,12 +553,6 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
                   </g>
                 );
               })}
-            </g>
-            <g fill="#F7FAF5" stroke="#A9BEA3" strokeWidth="1.6">
-              {JOINTS.map(([x, y], i) => (
-                <rect key={i} x={x - 10} y={y - 9.5} width="20" height="19" rx="5" />
-              ))}
-              {SLEEVES.map((k, i) => (k.h ? <rect key={i} x={k.x - 4} y={k.y - 10.5} width="8" height="21" rx="2.5" /> : <rect key={i} x={k.x - 10.5} y={k.y - 4} width="21" height="8" rx="2.5" />))}
             </g>
           </g>
 
@@ -630,6 +624,25 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
           <div className="pointer-events-none absolute -translate-x-1/2 text-center" style={{ left: `${hubText.left}%`, top: `${hubText.top}%` }}>
             <p className="whitespace-nowrap text-[clamp(0.66rem,0.8vw,0.8rem)] font-bold leading-tight text-ink [text-shadow:0_0_6px_#F3EFE0,0_0_3px_#F3EFE0]">The farmer, at the centre</p>
             <p className="whitespace-nowrap text-[clamp(0.58rem,0.66vw,0.68rem)] font-semibold leading-tight text-field [text-shadow:0_0_6px_#F3EFE0]">Every service connects to them</p>
+          </div>
+        )}
+
+        {/* on hover, what the service does, under its station */}
+        {hovered && tipPos && (
+          <div
+            ref={tip}
+            key={hovered.id}
+            role="tooltip"
+            className={`${tipPos.up ? 'lp-tip-up' : 'lp-tip'} pointer-events-none absolute z-[4] w-[min(260px,70vw)] rounded-2xl bg-white px-3.5 py-3 text-left shadow-[0_18px_40px_-18px_rgba(2,43,54,0.55)] ring-1 ring-ink/[0.08]`}
+            style={{ left: `${tipPos.left}%`, top: `${tipPos.top}%` }}
+          >
+            <span
+              aria-hidden
+              className={`absolute left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 rounded-[2px] bg-white ring-1 ring-ink/[0.08] ${tipPos.up ? '-bottom-1.5 [clip-path:polygon(100%_0,100%_100%,0_100%)]' : '-top-1.5 [clip-path:polygon(0_0,100%_0,0_100%)]'}`}
+            />
+            <p className="text-[0.82rem] font-bold leading-snug text-field">{hovered.s.label}</p>
+            <p className="mt-1 text-[0.76rem] font-medium leading-snug text-ink">{hovered.s.detail}</p>
+            <p className="mt-2 text-[0.7rem] font-semibold text-ink-mute">Click to see how it works</p>
           </div>
         )}
 

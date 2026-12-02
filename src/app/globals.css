@@ -210,3 +210,40 @@ html.flow-diving [data-flow-hide] { opacity: 0 !important; pointer-events: none;
     scroll-behavior: auto !important;
   }
 }
+
+/* the Loop opener's hover card: it rises into place under its station */
+.lp-tip {
+  transform: translateX(-50%);
+  animation: lpTip 0.2s ease-out both;
+}
+@keyframes lpTip {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}
+/* over a station at the front, it hangs above the station's name */
+.lp-tip-up {
+  transform: translate(-50%, -100%);
+  animation: lpTipUp 0.2s ease-out both;
+}
+@keyframes lpTipUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 6px));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-tip,
+  .lp-tip-up {
+    animation: none;
+  }
+}
