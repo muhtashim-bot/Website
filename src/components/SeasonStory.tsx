@@ -147,15 +147,16 @@ const WIDE = {
   map: { x: 40, y: 52, w: 900, ratio: 726 / 1064 },
   zoom: 1.35,
   // the spot every chapter's station turns to, and the patch of full colour round it
-  spot: { x: 690, y: 604, rx: 290, ry: 205 },
-  // behind the words the map all but disappears, from..to is where it comes back to its faded colour
-  edge: { dir: 90, from: 640, to: 940 },
+  spot: { x: 660, y: 640, rx: 290, ry: 190 },
+  // behind the words and the photo the map all but disappears, from..to is where it comes back to its faded colour
+  edge: { dir: 180, from: 380, to: 560 },
   facing: 125,
   intro: { x: 990, y: 112, w: 390 },
-  text: { x: 360, y: 104, w: 400 },
+  text: { x: 360, y: 104, w: 380 },
   buttons: { x: 360, y: 404 },
-  card: { x: 982, y: 468, w: 320, photo: 212, cap: 50 },
-  phone: { x: 1178, y: 372, w: 200 },
+  // the photo beside the words, the phone at its side
+  card: { x: 800, y: 112, w: 360, photo: 276, cap: 56 },
+  phone: { x: 1110, y: 164, w: 230 },
 };
 const NARROW = {
   w: 390,
@@ -294,7 +295,7 @@ export function SeasonStory() {
   const M = 1400; // room round the stage for the map to move into
   // two layers added together: full colour round the spot, and the faded map, gone behind the words
   const mask =
-    `radial-gradient(ellipse ${L.spot.rx}px ${L.spot.ry}px at ${L.spot.x + M}px ${L.spot.y + M}px, #000 34%, transparent 100%), ` +
+    `radial-gradient(ellipse ${L.spot.rx}px ${L.spot.ry}px at ${L.spot.x + M}px ${L.spot.y + M}px, #000 40%, transparent 100%), ` +
     `linear-gradient(${L.edge.dir}deg, rgba(0,0,0,var(--lp-edge)) ${L.edge.from + M}px, rgba(0,0,0,var(--lp-fade)) ${L.edge.to + M}px)`;
 
   return (
@@ -334,8 +335,8 @@ export function SeasonStory() {
                 top: -M,
                 width: L.w + 2 * M,
                 height: L.h + 2 * M,
-                "--lp-fade": story ? 0.3 : 1,
-                "--lp-edge": story ? 0.05 : 1,
+                "--lp-fade": story ? 0.16 : 1,
+                "--lp-edge": story ? 0.04 : 1,
                 WebkitMaskImage: mask,
                 maskImage: mask,
               } as CSSProperties
