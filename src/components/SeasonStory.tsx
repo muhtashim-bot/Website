@@ -257,7 +257,14 @@ export function SeasonStory() {
       className="relative bg-[#FFFDF5]"
       style={{ height: `calc(100svh + ${(HOLD + STEP * N) * 100}svh)` }}
     >
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
+      <div
+        className="sticky top-0 h-[100svh] w-full overflow-hidden [overflow:clip]"
+        // the stage is larger than the screen; never let focus or a find-in-page scroll it out of place
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          if (el.scrollTop || el.scrollLeft) el.scrollTo(0, 0);
+        }}
+      >
         <div
           className="absolute left-0 top-0 origin-top-left"
           style={{ width: L.w, height: L.h, transform: fit ? `translate(${fit.x}px, ${fit.y}px) scale(${fit.s})` : undefined, opacity: fit ? 1 : 0, transition: 'opacity .4s ease' }}
