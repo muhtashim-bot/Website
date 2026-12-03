@@ -403,7 +403,7 @@ export function SeasonStory() {
                 style={{
                   opacity: j === step ? 1 : 0,
                   transform: `translateY(${j === step ? 0 : j < step ? -20 : 20}px)`,
-                  transition: `opacity .7s ease, transform .9s ${SOFT}`,
+                  transition: j === step ? `opacity .6s ease .32s, transform .9s ${SOFT} .25s` : `opacity .28s ease, transform .5s ${SOFT}`,
                   pointerEvents: 'none',
                 }}
               >
@@ -461,7 +461,7 @@ export function SeasonStory() {
                 <span
                   key={c.station}
                   className={`absolute inset-x-2 text-center font-semibold text-[#3B4F47] ${narrow ? 'top-[12px] text-[12.5px] leading-tight' : 'top-[22px] text-[17px]'}`}
-                  style={{ opacity: j === step ? 1 : 0, transition: 'opacity .8s ease .2s' }}
+                  style={{ opacity: j === step ? 1 : 0, transition: j === step ? 'opacity .6s ease .35s' : 'opacity .25s ease' }}
                 >
                   {c.caption}
                 </span>
