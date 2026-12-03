@@ -16,7 +16,7 @@
  * Everything moves from one frame loop, which rests off screen, while a station is open, and from
  * the start for people who prefer reduced motion.
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Cyl, GREEN, LEAF, LIME, PH, RING, r1, sector, stations, type O, type Station } from './flow/parts';
 import { FlowDive } from './flow/FlowDive';
@@ -327,7 +327,22 @@ const TH0 = 0;
 // a label sits centred over its station, leaning inwards as the station nears either edge
 const lean = (left: number) => `translate(${-Math.round(Math.min(100, Math.max(0, ((left - 6) / 88) * 100)))}%, -100%)`;
 
-export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?: (scene: string) => void; dark?: boolean; compact?: boolean }) {
+/** What a page can ask of the scene: where a station stands right now, as fractions of the scene's box. */
+export type ServiceFlowHandle = { where: (id: string) => { x: number; y: number } | null };
+
+type Props = {
+  onPick?: (scene: string) => void;
+  dark?: boolean;
+  compact?: boolean;
+  /** hold the land still where it is (the season story pans over it instead) */
+  hold?: boolean;
+  /** keep this station lit, in place of the light that tours the stations */
+  active?: string;
+  /** called when a station is opened; return true to handle it instead of zooming into its phone */
+  onStation?: (id: string) => boolean | void;
+};
+
+export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function ServiceFlow({ onPick, dark = false, compact = false, hold = false, active, onStation }, ref) {
   const box = compact ? VBC : VB;
   // rounded, so the server's markup and the browser's agree on where each label sits
   const pct = useCallback((sx: number, sy: number) => ({ left: Math.round(((sx - box.x) / box.w) * 1e5) / 1e3, top: Math.round(((sy - box.y) / box.h) * 1e5) / 1e3 }), [box]);
@@ -380,13 +395,14 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
   // the land keeps turning unless someone is pointing at a station, one is open, or it is off screen
   useEffect(() => {
     hotRef.current = hot;
-    live.current = seen && !dive && !(hot && hot !== 'hub') && !still.current;
+    live.current = seen && !dive && !(hot && hot !== 'hub') && !still.current && !hold;
+    if (hold) pace.current = 0;
     flowing.current = seen && !dive && !still.current;
     const s = svg.current;
     if (!s) return;
     if (flowing.current) s.unpauseAnimations();
     else s.pauseAnimations();
-  }, [seen, dive, hot]);
+  }, [seen, dive, hot, hold]);
 
   // place the land and the stations for an angle
   const place = useCallback(
@@ -468,13 +484,14 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
 
   // when nobody is pointing, a light travels from station to station
   useEffect(() => {
-    if (hot || dive || !seen || still.current) return;
+    if (hot || dive || !seen || active || still.current) return;
     const id = window.setInterval(() => setTour((t) => (t + 1) % stations.length), 2800);
     return () => window.clearInterval(id);
-  }, [hot, dive, seen]);
+  }, [hot, dive, seen, active]);
 
   const open = useCallback(
     (t: Route) => {
+      if (onStation?.(t.id)) return;
       const [sx, sy] = at(t, theta.current);
       const p = pct(sx, sy - PH - t.s.tall / 2);
       const r = root.current?.getBoundingClientRect();
@@ -483,6 +500,19 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
       document.documentElement.classList.add('flow-diving');
       setDive({ s: t.s, from, at: p });
     },
+    [pct, onStation],
+  );
+  useImperativeHandle(
+    ref,
+    () => ({
+      where: (id: string) => {
+        const t = ROUTES.find((r) => r.id === id);
+        if (!t) return null;
+        const [sx, sy] = at(t, theta.current);
+        const p = pct(sx, sy - PH - t.s.tall / 2 - 6);
+        return { x: p.left / 100, y: p.top / 100 };
+      },
+    }),
     [pct],
   );
   const close = useCallback(() => {
@@ -491,7 +521,7 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
   }, []);
   useEffect(() => () => document.documentElement.classList.remove('flow-diving'), []);
 
-  const activeId = hot ?? stations[tour].id;
+  const activeId = active ?? hot ?? stations[tour].id;
   const hovered = hot && hot !== 'hub' && !dive ? ROUTES.find((t) => t.id === hot) : undefined;
   const tipPos = hovered ? tipAt(hovered, theta.current) : null;
   const hubText = pct(0, HB + 4);
@@ -676,4 +706,4 @@ export function ServiceFlow({ onPick, dark = false, compact = false }: { onPick?
       {dive && <FlowDive station={dive.s} from={dive.from} dark={dark} onExit={close} onSeason={onPick ? () => onPick(dive.s.scene) : undefined} />}
     </div>
   );
-}
+});

@@ -247,3 +247,22 @@ html.flow-diving [data-flow-hide] { opacity: 0 !important; pointer-events: none;
     animation: none;
   }
 }
+
+/* the season story: the map fades into the background, all but one patch, as the story begins */
+@property --lp-fade {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+.lp-map {
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  transition: --lp-fade 1.2s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-map {
+    transition: none;
+  }
+}

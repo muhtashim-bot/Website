@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { StoryVideo } from '@/components/StoryVideo';
+import { SeasonStory } from '@/components/SeasonStory';
 import { clips } from '@/content/storyVideo';
 import { StatementBand } from '@/components/HeroFilm';
 import { ServiceTabs } from '@/components/ServiceTabs';
@@ -9,9 +9,7 @@ import { headlineMetrics, metrics } from '@/content/metrics';
 import { awards, backers, news, stories } from '@/content/company';
 import { capabilities } from '@/content/ai';
 
-const apps = ['product-folon', 'product-sofol', 'product-krishop', 'product-iharvst', 'product-supplier-connect']
-  .map((s) => products.find((p) => p.slug === s)!)
-  .filter(Boolean);
+const apps = ['product-folon', 'product-sofol', 'product-krishop', 'product-iharvst', 'product-supplier-connect'].map((s) => products.find((p) => p.slug === s)!).filter(Boolean);
 
 const aiStrip = [
   { id: 'voice-ai', title: 'Bangla Voice AI', body: 'One conversation serves five needs: profile, credit inputs, advice, inputs and harvest plans.' },
@@ -30,7 +28,7 @@ function fmt(d: string) {
 export default function Home() {
   return (
     <>
-      <StoryVideo />
+      <SeasonStory />
 
       {/* metrics */}
       <section aria-label="iFarmer in numbers" className="border-b border-ink/[0.06] bg-white">
@@ -117,11 +115,16 @@ export default function Home() {
           <div>
             <h2 className="text-h2">A one-stop shop in the farmer’s own village</h2>
             <p className="mt-4 text-lead text-ink-soft">
-              Farmers walk into an iFarmer Center to apply for a loan, buy inputs, get one-to-one advice and sell their harvest. Our Agri-Machinery Experience Centers let them try a machine before they buy it.
+              Farmers walk into an iFarmer Center to apply for a loan, buy inputs, get one-to-one advice and sell their harvest. Our Agri-Machinery Experience Centers let them try a machine before
+              they buy it.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/ifarmer-center/" className="btn-primary">About iFarmer Centers</Link>
-              <Link href="/experience-centers/" className="btn-ghost">Experience Centers</Link>
+              <Link href="/ifarmer-center/" className="btn-primary">
+                About iFarmer Centers
+              </Link>
+              <Link href="/experience-centers/" className="btn-ghost">
+                Experience Centers
+              </Link>
             </div>
           </div>
           <dl className="grid grid-cols-2 gap-4">
@@ -140,7 +143,11 @@ export default function Home() {
         <SectionHead
           title="Climate-smart farming that pays for itself"
           intro="Field programs that save water, soil and money, measured with the farmers who run them."
-          action={<Link href="/climate-smart-solution/" className="btn-ghost bg-white/60">See all programs</Link>}
+          action={
+            <Link href="/climate-smart-solution/" className="btn-ghost bg-white/60">
+              See all programs
+            </Link>
+          }
         />
         <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {climate.map((c, i) => (
@@ -155,7 +162,15 @@ export default function Home() {
 
       {/* stories */}
       <Section label="Voice of impact">
-        <SectionHead title="Voice of impact" intro="Farmers and retailers on what changed for them." action={<Link href="/impact/" className="btn-ghost">Our impact</Link>} />
+        <SectionHead
+          title="Voice of impact"
+          intro="Farmers and retailers on what changed for them."
+          action={
+            <Link href="/impact/" className="btn-ghost">
+              Our impact
+            </Link>
+          }
+        />
         <ul className="grid gap-5 md:grid-cols-2">
           {stories.map((s) => (
             <li key={s.name} className="flex gap-5 rounded-[1.75rem] bg-mint p-7">
@@ -175,9 +190,7 @@ export default function Home() {
         <div className="grid gap-12 lg:grid-cols-[1fr_2fr]">
           <div>
             <h2 className="text-h2">Recognised for the work in the field</h2>
-            <p className="mt-4 text-ink-soft">
-              iFarmer is also Orange Seal certified, recognising our commitment to advancing gender equality in line with SDG 5.
-            </p>
+            <p className="mt-4 text-ink-soft">iFarmer is also Orange Seal certified, recognising our commitment to advancing gender equality in line with SDG 5.</p>
           </div>
           <ul className="grid gap-x-8 sm:grid-cols-2">
             {awards.map((a) => (
@@ -201,7 +214,14 @@ export default function Home() {
 
       {/* backers */}
       <Section label="Backers">
-        <SectionHead title="Backed by investors who share the mission" action={<Link href="/investors/" className="btn-ghost">For investors</Link>} />
+        <SectionHead
+          title="Backed by investors who share the mission"
+          action={
+            <Link href="/investors/" className="btn-ghost">
+              For investors
+            </Link>
+          }
+        />
         <ul className="grid gap-4 md:grid-cols-3">
           {backers.map((b) => (
             <li key={b.name} className="rounded-[1.75rem] p-6 ring-1 ring-ink/10">
@@ -214,14 +234,23 @@ export default function Home() {
 
       {/* news */}
       <Section tone="mint" label="News">
-        <SectionHead title="In the news" action={<Link href="/news/" className="btn-ghost bg-white/60">All news</Link>} />
+        <SectionHead
+          title="In the news"
+          action={
+            <Link href="/news/" className="btn-ghost bg-white/60">
+              All news
+            </Link>
+          }
+        />
         <ul className="grid gap-5 md:grid-cols-3">
           {news.slice(0, 3).map((n) => (
             <li key={n.href}>
               <a href={n.href} target="_blank" rel="noopener" className="group flex h-full flex-col rounded-[1.75rem] bg-white p-7 ring-1 ring-ink/[0.07] hover:ring-field">
                 <span className="text-sm font-semibold text-field">{n.outlet}</span>
                 <span className="mt-2 text-h3 group-hover:text-field">{n.title}</span>
-                <time dateTime={n.date} className="mt-auto pt-6 text-sm text-ink-mute">{fmt(n.date)}</time>
+                <time dateTime={n.date} className="mt-auto pt-6 text-sm text-ink-mute">
+                  {fmt(n.date)}
+                </time>
               </a>
             </li>
           ))}
@@ -233,12 +262,12 @@ export default function Home() {
         <div className="grid items-center gap-10 rounded-[2.25rem] bg-cream p-8 md:grid-cols-[2fr_1fr] md:p-12">
           <div>
             <h2 className="text-h2">A team built for impact</h2>
-            <p className="mt-4 text-lead text-ink-soft">
-              Agronomists with data skills, field operators, engineers and data scientists working on food security every day.
-            </p>
+            <p className="mt-4 text-lead text-ink-soft">Agronomists with data skills, field operators, engineers and data scientists working on food security every day.</p>
           </div>
           <div className="md:text-right">
-            <Link href="/careers/" className="btn-primary">See open roles</Link>
+            <Link href="/careers/" className="btn-primary">
+              See open roles
+            </Link>
           </div>
         </div>
       </Section>
