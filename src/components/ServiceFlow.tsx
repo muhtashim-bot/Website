@@ -328,7 +328,10 @@ const TH0 = 0;
 const lean = (left: number) => `translate(${-Math.round(Math.min(100, Math.max(0, ((left - 6) / 88) * 100)))}%, -100%)`;
 
 /** What a page can ask of the scene: where a station stands right now, as fractions of the scene's box. */
-export type ServiceFlowHandle = { where: (id: string) => { x: number; y: number } | null };
+export type ServiceFlowHandle = {
+  /** where a station stands, now or once the land has turned to face it, as fractions of the scene's box */
+  where: (id: string, focused?: boolean) => { x: number; y: number } | null;
+};
 
 type Props = {
   onPick?: (scene: string) => void;
@@ -338,11 +341,13 @@ type Props = {
   hold?: boolean;
   /** keep this station lit, in place of the light that tours the stations */
   active?: string;
+  /** while held, turn the land so the active station faces this way (degrees on the ground, 90 = towards the viewer) */
+  focusAngle?: number;
   /** called when a station is opened; return true to handle it instead of zooming into its phone */
   onStation?: (id: string) => boolean | void;
 };
 
-export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function ServiceFlow({ onPick, dark = false, compact = false, hold = false, active, onStation }, ref) {
+export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function ServiceFlow({ onPick, dark = false, compact = false, hold = false, active, focusAngle, onStation }, ref) {
   const box = compact ? VBC : VB;
   // rounded, so the server's markup and the browser's agree on where each label sits
   const pct = useCallback((sx: number, sy: number) => ({ left: Math.round(((sx - box.x) / box.w) * 1e5) / 1e3, top: Math.round(((sy - box.y) / box.h) * 1e5) / 1e3 }), [box]);
@@ -374,6 +379,7 @@ export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function Service
   const flowing = useRef(true);
   const clock = useRef(0);
   const still = useRef(false);
+  const turn = useRef<{ from: number; to: number; t0: number; dur: number } | null>(null);
   const tip = useRef<HTMLDivElement>(null);
   const hotRef = useRef<string | null>(null);
 
@@ -431,6 +437,16 @@ export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function Service
     [labelAt, tipAt, compact],
   );
 
+  // turn the land so the active station faces the chosen way: the shortest way round, eased
+  useEffect(() => {
+    if (!hold || !active || focusAngle === undefined) return;
+    const t = ROUTES.find((r) => r.id === active);
+    if (!t) return;
+    const from = theta.current;
+    const d = ((((focusAngle - t.a - from) % 360) + 540) % 360) - 180;
+    turn.current = { from, to: from + d, t0: performance.now(), dur: still.current ? 0 : 1500 };
+  }, [hold, active, focusAngle]);
+
   // after any re-render, put everything back where the land has turned to
   useLayoutEffect(() => {
     place(theta.current);
@@ -470,6 +486,14 @@ export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function Service
           g.setAttribute('opacity', String(c.opacity));
         });
       }
+      const tw = turn.current;
+      if (tw) {
+        const u = tw.dur ? Math.min(1, (now - tw.t0) / tw.dur) : 1;
+        const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        theta.current = tw.from + (tw.to - tw.from) * e;
+        place(theta.current);
+        if (u >= 1) turn.current = null;
+      }
       // ease in and out of a stop, so pointing at a station brings it gently to rest
       pace.current += ((live.current ? 1 : 0) - pace.current) * Math.min(1, dt * 2.5);
       if (pace.current > 0.002) {
@@ -505,15 +529,15 @@ export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function Service
   useImperativeHandle(
     ref,
     () => ({
-      where: (id: string) => {
+      where: (id: string, focused?: boolean) => {
         const t = ROUTES.find((r) => r.id === id);
         if (!t) return null;
-        const [sx, sy] = at(t, theta.current);
+        const [sx, sy] = at(t, focused && focusAngle !== undefined ? focusAngle - t.a : theta.current);
         const p = pct(sx, sy - PH - t.s.tall / 2 - 6);
         return { x: p.left / 100, y: p.top / 100 };
       },
     }),
-    [pct],
+    [pct, focusAngle],
   );
   const close = useCallback(() => {
     document.documentElement.classList.remove('flow-diving');

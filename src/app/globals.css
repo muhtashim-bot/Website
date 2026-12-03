@@ -1,7 +1,7 @@
-@import '@fontsource/quicksand/400.css';
-@import '@fontsource/quicksand/500.css';
-@import '@fontsource/quicksand/600.css';
-@import '@fontsource/quicksand/700.css';
+@import "@fontsource/quicksand/400.css";
+@import "@fontsource/quicksand/500.css";
+@import "@fontsource/quicksand/600.css";
+@import "@fontsource/quicksand/700.css";
 
 @tailwind base;
 @tailwind components;
@@ -18,14 +18,22 @@
   }
   body {
     @apply bg-[#FFFDF5] font-sans text-ink antialiased;
-    font-feature-settings: 'ss01';
+    font-feature-settings: "ss01";
   }
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     @apply font-bold text-ink;
     text-wrap: balance;
   }
-  p { text-wrap: pretty; }
-  ::selection { background: #ddff80; color: #1b2a1f; }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: #ddff80;
+    color: #1b2a1f;
+  }
   :focus-visible {
     outline: 3px solid #038f2f;
     outline-offset: 3px;
@@ -37,14 +45,30 @@
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[0.98rem] font-bold transition-colors duration-200;
   }
-  .btn-primary { @apply btn bg-field text-white hover:bg-field-700; }
-  .btn-lime { @apply btn bg-lime text-ink hover:bg-leaf; }
-  .btn-ghost { @apply btn border-2 border-ink/15 text-ink hover:border-field hover:text-field; }
-  .btn-on-dark { @apply btn border-2 border-white/30 text-white hover:border-lime hover:text-lime; }
-  .link { @apply font-semibold text-field underline decoration-2 underline-offset-4 decoration-leaf/50 hover:decoration-field; }
-  .kicker { @apply text-[0.95rem] font-semibold text-field; }
-  .card { @apply rounded-[1.75rem] bg-white p-7 ring-1 ring-ink/[0.07]; }
-  .prose-ifarmer p { @apply mb-4 text-lead text-ink-soft; }
+  .btn-primary {
+    @apply btn bg-field text-white hover:bg-field-700;
+  }
+  .btn-lime {
+    @apply btn bg-lime text-ink hover:bg-leaf;
+  }
+  .btn-ghost {
+    @apply btn border-2 border-ink/15 text-ink hover:border-field hover:text-field;
+  }
+  .btn-on-dark {
+    @apply btn border-2 border-white/30 text-white hover:border-lime hover:text-lime;
+  }
+  .link {
+    @apply font-semibold text-field underline decoration-2 underline-offset-4 decoration-leaf/50 hover:decoration-field;
+  }
+  .kicker {
+    @apply text-[0.95rem] font-semibold text-field;
+  }
+  .card {
+    @apply rounded-[1.75rem] bg-white p-7 ring-1 ring-ink/[0.07];
+  }
+  .prose-ifarmer p {
+    @apply mb-4 text-lead text-ink-soft;
+  }
 }
 
 /* Paddy furrows: the one decorative texture, used sparingly behind section edges. */
@@ -62,149 +86,414 @@
 }
 
 @keyframes lowerThird {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
-.lower-third { animation: lowerThird 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.thread-open { animation: lowerThird 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.lower-third {
+  animation: lowerThird 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.thread-open {
+  animation: lowerThird 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
 /* Opacity only: a transform animation inside the zoomed phone gets composited at the wrong offset in Chrome. */
 @keyframes screenIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
-.screen-in { animation: screenIn 0.22s ease-out backwards; }
+.screen-in {
+  animation: screenIn 0.22s ease-out backwards;
+}
 @keyframes loopIn {
-  from { opacity: 0; transform: translateY(10px) scale(0.96); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
-.wheel-stop { animation: fadeIn 0.35s ease-out both; animation-delay: calc(0.15s + var(--k) * 50ms); }
+.wheel-stop {
+  animation: fadeIn 0.35s ease-out both;
+  animation-delay: calc(0.15s + var(--k) * 50ms);
+}
 /* flow version: station lift and the hover card */
-.flow-obj { transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.3, 1); }
-@keyframes flowCard { from { opacity: 0; } to { opacity: 1; } }
-.flow-card { animation: flowCard 0.25s ease-out both; }
+.flow-obj {
+  transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+@keyframes flowCard {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.flow-card {
+  animation: flowCard 0.25s ease-out both;
+}
 /* the station card zooms out of the station it belongs to, and back into it on close */
 @keyframes flowZoomIn {
-  from { transform: translate(var(--zx), var(--zy)) scale(0.08); opacity: 0; }
-  35% { opacity: 1; }
-  to { transform: none; opacity: 1; }
+  from {
+    transform: translate(var(--zx), var(--zy)) scale(0.08);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
 }
 @keyframes flowZoomOut {
-  from { transform: none; opacity: 1; }
-  to { transform: translate(var(--zx), var(--zy)) scale(0.08); opacity: 0; }
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--zx), var(--zy)) scale(0.08);
+    opacity: 0;
+  }
 }
-@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
-.flow-zoom-in { animation: flowZoomIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.flow-zoom-out { animation: flowZoomOut 0.28s cubic-bezier(0.5, 0, 0.75, 0) both; }
-.flow-fade-in { animation: fadeIn 0.4s ease-out both; }
-.flow-fade-out { animation: fadeOut 0.4s ease-in both; }
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.flow-zoom-in {
+  animation: flowZoomIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.flow-zoom-out {
+  animation: flowZoomOut 0.28s cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+.flow-fade-in {
+  animation: fadeIn 0.4s ease-out both;
+}
+.flow-fade-out {
+  animation: fadeOut 0.4s ease-in both;
+}
 /* the dive: the phone floats, the words follow it in, the page copy steps aside */
-@keyframes flowFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-.flow-float { animation: flowFloat 5s ease-in-out infinite; }
-@keyframes flowInfo { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.flow-info-in { animation: flowInfo 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s both; }
-@keyframes flowWheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(4px); opacity: 0; } 100% { transform: translateY(0); opacity: 0; } }
-.flow-wheel { animation: flowWheel 1.6s ease-in-out infinite; }
-[data-flow-hide] { transition: opacity 0.5s ease; }
-html.flow-diving [data-flow-hide] { opacity: 0 !important; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) {
-  .flow-zoom-in, .flow-zoom-out, .flow-fade-in, .flow-fade-out, .flow-info-in { animation-duration: 0.01ms; }
-  .flow-float, .flow-wheel { animation: none; }
+@keyframes flowFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
 }
-.flow-station:focus-visible > rect:last-child { stroke: #038F2F; stroke-width: 2; stroke-dasharray: 4 3; }
+.flow-float {
+  animation: flowFloat 5s ease-in-out infinite;
+}
+@keyframes flowInfo {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.flow-info-in {
+  animation: flowInfo 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s both;
+}
+@keyframes flowWheel {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(4px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+.flow-wheel {
+  animation: flowWheel 1.6s ease-in-out infinite;
+}
+[data-flow-hide] {
+  transition: opacity 0.5s ease;
+}
+html.flow-diving [data-flow-hide] {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-zoom-in,
+  .flow-zoom-out,
+  .flow-fade-in,
+  .flow-fade-out,
+  .flow-info-in {
+    animation-duration: 0.01ms;
+  }
+  .flow-float,
+  .flow-wheel {
+    animation: none;
+  }
+}
+.flow-station:focus-visible > rect:last-child {
+  stroke: #038f2f;
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
 /* the wheel's resonance: a ring born at the centre that widens and fades out */
 @keyframes wheelRipple {
-  0% { transform: scale(0.06); opacity: 0; }
-  12% { opacity: 0.9; }
-  100% { transform: scale(1); opacity: 0; }
+  0% {
+    transform: scale(0.06);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
 }
-.wheel-ripple { animation: wheelRipple 7.2s cubic-bezier(0.25, 0.6, 0.35, 1) infinite backwards; }
+.wheel-ripple {
+  animation: wheelRipple 7.2s cubic-bezier(0.25, 0.6, 0.35, 1) infinite
+    backwards;
+}
 
 /* Inside the phone: opacity, width and colour only, never transform (see screenIn). */
-.phone-build > * { animation: fadeIn 0.38s ease-out backwards; }
-.phone-build > :nth-child(2) { animation-delay: 0.09s; }
-.phone-build > :nth-child(3) { animation-delay: 0.18s; }
-.phone-build > :nth-child(4) { animation-delay: 0.27s; }
-.phone-build > :nth-child(5) { animation-delay: 0.36s; }
-.phone-build > :nth-child(6) { animation-delay: 0.45s; }
-.phone-build > :nth-child(7) { animation-delay: 0.54s; }
-.phone-build > :nth-child(n + 8) { animation-delay: 0.62s; }
-@keyframes ctaGlow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(136, 187, 65, 0); }
-  50% { box-shadow: 0 0 0 5px rgba(136, 187, 65, 0.28), 0 0 18px 2px rgba(221, 255, 128, 0.55); }
+.phone-build > * {
+  animation: fadeIn 0.38s ease-out backwards;
 }
-.phone-build > .phone-cta { animation: fadeIn 0.38s ease-out 0.5s backwards, ctaGlow 2.4s ease-in-out 1.1s infinite; }
+.phone-build > :nth-child(2) {
+  animation-delay: 0.09s;
+}
+.phone-build > :nth-child(3) {
+  animation-delay: 0.18s;
+}
+.phone-build > :nth-child(4) {
+  animation-delay: 0.27s;
+}
+.phone-build > :nth-child(5) {
+  animation-delay: 0.36s;
+}
+.phone-build > :nth-child(6) {
+  animation-delay: 0.45s;
+}
+.phone-build > :nth-child(7) {
+  animation-delay: 0.54s;
+}
+.phone-build > :nth-child(n + 8) {
+  animation-delay: 0.62s;
+}
+@keyframes ctaGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(136, 187, 65, 0);
+  }
+  50% {
+    box-shadow:
+      0 0 0 5px rgba(136, 187, 65, 0.28),
+      0 0 18px 2px rgba(221, 255, 128, 0.55);
+  }
+}
+.phone-build > .phone-cta {
+  animation:
+    fadeIn 0.38s ease-out 0.5s backwards,
+    ctaGlow 2.4s ease-in-out 1.1s infinite;
+}
 /* no `to`: the bar grows to whatever width it is given */
 @keyframes phoneFill {
-  from { width: 0; }
+  from {
+    width: 0;
+  }
 }
-.phone-fill { animation: phoneFill 0.8s cubic-bezier(0.3, 0.7, 0.3, 1) 0.25s backwards; }
+.phone-fill {
+  animation: phoneFill 0.8s cubic-bezier(0.3, 0.7, 0.3, 1) 0.25s backwards;
+}
 @keyframes nowPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(136, 187, 65, 0.55); }
-  60% { box-shadow: 0 0 0 6px rgba(136, 187, 65, 0); }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(136, 187, 65, 0.55);
+  }
+  60% {
+    box-shadow: 0 0 0 6px rgba(136, 187, 65, 0);
+  }
 }
-.phone-now { animation: nowPulse 1.8s ease-out 0.6s infinite; }
+.phone-now {
+  animation: nowPulse 1.8s ease-out 0.6s infinite;
+}
 @keyframes shimmer {
-  from { background-position: 120% 0; }
-  to { background-position: -20% 0; }
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
 }
-.phone-skel { background-size: 250% 100%; background-repeat: no-repeat; animation: shimmer 1.3s linear 0.35s 2 backwards; }
+.phone-skel {
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  animation: shimmer 1.3s linear 0.35s 2 backwards;
+}
 @keyframes voiceBar {
-  0%, 100% { height: calc(var(--h) * 0.4); }
-  50% { height: var(--h); }
+  0%,
+  100% {
+    height: calc(var(--h) * 0.4);
+  }
+  50% {
+    height: var(--h);
+  }
 }
-.phone-wave { animation: voiceBar 0.8s ease-in-out infinite; }
+.phone-wave {
+  animation: voiceBar 0.8s ease-in-out infinite;
+}
 @keyframes caret {
-  0%, 45% { opacity: 1; }
-  50%, 100% { opacity: 0; }
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
 }
-.phone-caret { animation: caret 1s steps(1) infinite; }
+.phone-caret {
+  animation: caret 1s steps(1) infinite;
+}
 @media (prefers-reduced-motion: reduce) {
-  .wheel-ripple, .phone-cta, .phone-now, .phone-skel, .phone-wave, .phone-caret { animation: none !important; }
-  .phone-build > *, .phone-fill { animation-delay: 0s !important; }
+  .wheel-ripple,
+  .phone-cta,
+  .phone-now,
+  .phone-skel,
+  .phone-wave,
+  .phone-caret {
+    animation: none !important;
+  }
+  .phone-build > *,
+  .phone-fill {
+    animation-delay: 0s !important;
+  }
 }
-.wt-step { opacity: 0; transform: translateY(18px); transition: opacity 0.28s ease-out, transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.wt-step.is-placed { opacity: 0.55; transform: none; }
-.wt-step.is-active { opacity: 1; }
+.wt-step {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.28s ease-out,
+    transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.wt-step.is-placed {
+  opacity: 0.55;
+  transform: none;
+}
+.wt-step.is-active {
+  opacity: 1;
+}
 @keyframes calloutIn {
-  from { opacity: 0; transform: translateY(10px) scale(0.9); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
-.wt-callout { animation: calloutIn 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.wt-callout {
+  animation: calloutIn 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
 @keyframes aiIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
-.ai-in { animation: aiIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ai-in {
+  animation: aiIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
 @keyframes aiWave {
-  0%, 100% { transform: scaleY(0.45); }
-  50% { transform: scaleY(1); }
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
 }
-.ai-wave { animation: aiWave 0.7s ease-in-out infinite; transform-origin: center; }
+.ai-wave {
+  animation: aiWave 0.7s ease-in-out infinite;
+  transform-origin: center;
+}
 /* the AI page's aurora: two soft lights drifting under the land */
 @keyframes aurora {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(-7%, 5%, 0) scale(1.14); }
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-7%, 5%, 0) scale(1.14);
+  }
 }
-.ai-aurora-a { animation: aurora 17s ease-in-out infinite alternate; }
-.ai-aurora-b { animation: aurora 23s ease-in-out -9s infinite alternate-reverse; }
+.ai-aurora-a {
+  animation: aurora 17s ease-in-out infinite alternate;
+}
+.ai-aurora-b {
+  animation: aurora 23s ease-in-out -9s infinite alternate-reverse;
+}
 @media (prefers-reduced-motion: reduce) {
-  .ai-in, .ai-wave, .ai-aurora-a, .ai-aurora-b { animation: none; }
+  .ai-in,
+  .ai-wave,
+  .ai-aurora-a,
+  .ai-aurora-b {
+    animation: none;
+  }
 }
-.hero-rise { animation: lowerThird 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.hero-rise {
+  animation: lowerThird 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
 
 @keyframes kenburns {
-  from { transform: scale(1.02) translate3d(0, 0, 0); }
-  to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.12) translate3d(-1.5%, -1%, 0);
+  }
 }
-.kenburns { animation: kenburns 14s ease-in-out infinite alternate; }
-.kenburns-slow { animation: kenburns 26s ease-in-out infinite alternate; }
+.kenburns {
+  animation: kenburns 14s ease-in-out infinite alternate;
+}
+.kenburns-slow {
+  animation: kenburns 26s ease-in-out infinite alternate;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
@@ -250,7 +539,12 @@ html.flow-diving [data-flow-hide] { opacity: 0 !important; pointer-events: none;
 
 /* the season story: the map fades into the background, all but one patch, as the story begins */
 @property --lp-fade {
-  syntax: '<number>';
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --lp-edge {
+  syntax: "<number>";
   inherits: true;
   initial-value: 1;
 }
@@ -259,7 +553,9 @@ html.flow-diving [data-flow-hide] { opacity: 0 !important; pointer-events: none;
   mask-repeat: no-repeat;
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
-  transition: --lp-fade 1.2s ease;
+  transition:
+    --lp-fade 1.2s ease,
+    --lp-edge 1.2s ease;
 }
 @media (prefers-reduced-motion: reduce) {
   .lp-map {
