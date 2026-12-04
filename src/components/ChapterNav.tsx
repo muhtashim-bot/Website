@@ -6,7 +6,8 @@
  *  column  the chapters in a column that slides so the current one sits in the middle
  *  rail    a rail of station icons; the current one grows and shows its name and app
  *  pipe    a pipe like the map's, filling down to the current station, with name-and-app pills
- *  drum    the chapter names on a drum that turns as the reader scrolls, like the map
+ *  drum    the chapter names on a drum that turns as the reader scrolls, like the map; the one
+ *          in focus shows its icon, the others fade with distance
  *  count   a large rolling chapter number, its name, and seven short marks to jump between
  *  pipedrum the pipe wound round the drum: the stops and their name-and-app pills turn with it,
  *           the pipe filled up to the stop that faces the reader
@@ -385,22 +386,18 @@ function Pipe({ items, k, live, h, goTo }: Props) {
 function Drum({ items, k, live, h, goTo }: Props) {
   const ANG = 24;
   const R = 250;
+  const fadeMask =
+    "linear-gradient(180deg, transparent 6%, #000 26%, #000 74%, transparent 94%)";
   return (
     <div
       className="absolute inset-0"
-      style={{ perspective: 900, perspectiveOrigin: `40% ${h / 2}px` }}
+      style={{
+        perspective: 900,
+        perspectiveOrigin: `30% ${h / 2}px`,
+        WebkitMaskImage: fadeMask,
+        maskImage: fadeMask,
+      }}
     >
-      {/* where the current chapter faces the reader */}
-      <div
-        className="absolute rounded-full"
-        style={{
-          left: 0,
-          top: h / 2 - 26,
-          width: 4,
-          height: 52,
-          background: FIELD,
-        }}
-      />
       <div
         className="absolute left-0 w-full"
         style={{
@@ -422,38 +419,38 @@ function Drum({ items, k, live, h, goTo }: Props) {
               aria-current={now && live ? "step" : undefined}
               aria-label={label(c)}
               tabIndex={d > 2 ? -1 : 0}
-              className="absolute left-[18px] flex h-[64px] items-center gap-3.5 text-left"
+              className="absolute left-0 h-[60px] w-[250px] text-left"
               style={{
-                top: -32,
+                top: -30,
                 transform: `rotateX(${-j * ANG}deg) translateZ(${R}px)`,
                 backfaceVisibility: "hidden",
-                opacity: [1, 0.42, 0.16][d] ?? 0,
+                opacity: [1, 0.45, 0.22, 0.1][d] ?? 0,
                 transition: "opacity .9s ease",
               }}
             >
+              {/* the chapter in focus shows its icon; the others are just their names */}
               <span
-                className="flex h-10 w-10 flex-none items-center justify-center rounded-full"
+                className="absolute left-0 top-[8px] flex h-11 w-11 items-center justify-center rounded-full"
                 style={{
-                  background: now ? LIME : "#EEF3E8",
-                  color: now ? "#03702A" : "#6F877D",
-                  transition: "background .6s ease, color .6s ease",
+                  background: LIME,
+                  color: "#03702A",
+                  boxShadow: "0 10px 22px -12px rgba(3,143,47,0.7)",
+                  opacity: now ? 1 : 0,
+                  transform: `scale(${now ? 1 : 0.6})`,
+                  transition: `opacity .6s ease ${now ? ".35s" : "0s"}, transform .7s ${SOFT} ${now ? ".35s" : "0s"}`,
                 }}
               >
-                <Icon d={c.icon} size={19} />
+                <Icon d={c.icon} size={21} />
               </span>
-              <span className="block">
-                <span className="block whitespace-nowrap text-[28px] font-bold leading-none text-ink">
-                  {c.short}
-                </span>
-                <span
-                  className="mt-1.5 block whitespace-nowrap text-[14px] font-semibold text-field"
-                  style={{
-                    opacity: now ? 1 : 0,
-                    transition: "opacity .6s ease",
-                  }}
-                >
-                  {c.app}
-                </span>
+              <span
+                className="absolute left-0 top-0 flex h-[60px] items-center whitespace-nowrap text-[30px] font-bold leading-none"
+                style={{
+                  color: now ? INK : "#4B6A60",
+                  transform: `translateX(${now ? 58 : 0}px)`,
+                  transition: `transform .8s ${SOFT}, color .6s ease`,
+                }}
+              >
+                {c.short}
               </span>
             </button>
           );

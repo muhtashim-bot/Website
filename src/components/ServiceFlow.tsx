@@ -57,14 +57,14 @@ const off = (x: number, y: number): Pt[] =>
         [x, y],
       ];
 const SPOTS: { id: string; x: number; y: number }[] = [
-  { id: 'finance', x: -196, y: -258 },
+  { id: 'finance', x: 372, y: 0 }, // the season starts at one end of the spine
   { id: 'inputs', x: 129, y: -292 },
   { id: 'advice', x: 282, y: -204 },
-  { id: 'insurance', x: 372, y: 0 },
+  { id: 'insurance', x: -196, y: -258 },
   { id: 'market', x: 200, y: 251 },
   { id: 'center', x: -130, y: 278 },
   { id: 'paid', x: -282, y: 217 },
-  { id: 'next', x: -372, y: 0 },
+  { id: 'next', x: -372, y: 0 }, // and ends at the other
 ];
 
 const ELBOW = 22;
@@ -285,6 +285,10 @@ function LoopDefs() {
         <linearGradient id="fl-soil" x1="0" y1="1" x2="1" y2="0">
           <stop offset="0" stopColor="#9C6A3A" />
           <stop offset="1" stopColor="#734A24" />
+        </linearGradient>
+        <linearGradient id="fl-weave" x1="0" x2="1">
+          <stop offset="0" stopColor="#D9A55A" />
+          <stop offset="1" stopColor="#9C6A33" />
         </linearGradient>
         <linearGradient id="fl-pole" x1="0" x2="1">
           <stop offset="0" stopColor="#F1F5EE" />
@@ -667,6 +671,8 @@ export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function Service
                 <ellipse cx="4" cy="6" rx={PA * 1.25} ry={PB * 1.3} fill="url(#lp-shade)" />
                 <ellipse cx="0" cy={-PH / 2} rx={PA * 1.65} ry={PB * 1.7} fill="url(#lp-glow)" style={{ opacity: on ? 0.85 : 0, transition: 'opacity .45s' }} />
                 <Cyl o={{ x: 0, y: 0, z: 0 }} x={0} y={0} z={0} r={PLAT} h={PH} top={on ? '#F6FFE3' : '#FFFFFF'} side="url(#lp-plat)" rim={on ? LEAF : '#E3EADF'} />
+                {/* a soft shadow on the platform under its model */}
+                <ellipse cx="2" cy={-PH + 3} rx={PA * 0.8} ry={PB * 0.8} fill="url(#fl-shadow)" />
                 <g className="flow-obj" style={{ transform: on ? 'translateY(-5px)' : 'none' }}>
                   {t.s.draw(o)}
                 </g>

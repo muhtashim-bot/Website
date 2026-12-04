@@ -162,7 +162,7 @@ const WIDE = {
   edge: { dir: 180, from: 400, to: 580 },
   facing: 125,
   intro: { x: 1040, y: 112, w: 370 },
-  nav: { x: 36, w: 220 },
+  nav: { x: 0, w: 260 },
   text: { x: 290, y: 104, w: 380 },
   buttons: { x: 290, y: 404 },
   // the photo beside the words, the phone at its side
@@ -202,7 +202,7 @@ export function SeasonStory() {
   const [step, setStep] = useState(-1);
   const [pan, setPan] = useState<{ x: number; y: number } | null>(null);
   // the chapter points' style, chosen with ?nav= in the address while the styles are compared
-  const [navStyle, setNavStyle] = useState<NavStyle>("pipedrum");
+  const [navStyle, setNavStyle] = useState<NavStyle>("drum");
   useEffect(() => {
     const v = new URLSearchParams(window.location.search).get(
       "nav",

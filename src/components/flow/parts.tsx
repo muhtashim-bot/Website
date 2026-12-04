@@ -1,6 +1,8 @@
 /*
  * Parts for the flow version of the homepage opener: isometric drawing helpers, the eight service
- * stations (their models, positions on the village map, and what the phone shows for each), the
+ * stations (their models, positions on the village map, and what the phone shows for each): a
+ * tractor and seed for inputs, a village bazaar under a tarp and umbrella for the market, the
+ * season's record book and rising chart for the next season; the
  * ring of services that turns around the farmer, and the farmer himself.
  */
 import type { CSSProperties, ReactNode } from 'react';
@@ -144,6 +146,66 @@ export const bob = (dy: number, dur: number, begin = 0) => (
   />
 );
 
+/* ---------- models drawn for the stations (tractor and seed, the bazaar, the season's record) ---------- */
+
+/** a wheel standing on its edge, seen from its front-left side: a tyre with some depth, and a rim */
+function Wheel({ o, x, y, z, r, rim, depth = 3 }: { o: O; x: number; y: number; z: number; r: number; rim: string; depth?: number }) {
+  return (
+    <g>
+      <g transform={faceL(at(o, 0, y - depth, 0))}>
+        <circle cx={x} cy={z} r={r} fill="#161B19" />
+      </g>
+      <g transform={faceL(at(o, 0, y, 0))}>
+        <circle cx={x} cy={z} r={r} fill="#2A3330" />
+        <circle cx={x} cy={z} r={r - 1.2} fill="none" stroke="#1A201E" strokeWidth="1.6" strokeDasharray="1.8 1.6" />
+        <circle cx={x} cy={z} r={r * 0.55} fill={rim} />
+        <circle cx={x} cy={z} r={r * 0.55} fill="none" stroke="#00000022" strokeWidth="0.8" />
+        <circle cx={x} cy={z} r={r * 0.2} fill="#7A5A12" />
+      </g>
+    </g>
+  );
+}
+
+/** a round woven basket heaped with produce */
+function Basket({ o, x, y, z, r, goods }: { o: O; x: number; y: number; z: number; r: number; goods: string[] }) {
+  const heap: [number, number][] = [
+    [0, 0],
+    [-0.45, -0.35],
+    [0.45, -0.3],
+    [-0.5, 0.35],
+    [0.4, 0.4],
+    [0, -0.6],
+    [0.05, 0.62],
+  ];
+  return (
+    <g>
+      <Cyl o={o} x={x} y={y} z={z} r={r} h={r * 0.7} top="#8E6230" side="url(#fl-weave)" />
+      {heap.map(([dx, dy], k) => {
+        const [cx, cy] = at(o, x + dx * r, y + dy * r, z + r * 0.7 + (k === 0 ? 2 : 1));
+        return <circle key={k} cx={cx} cy={cy} r={r * 0.36} fill={goods[k % goods.length]} stroke="#00000020" strokeWidth="0.5" />;
+      })}
+    </g>
+  );
+}
+
+/** a jute sack, tied at the top */
+function Sack({ o, x, y, w, d, h, label }: { o: O; x: number; y: number; w: number; d: number; h: number; label?: boolean }) {
+  const [tx, ty] = at(o, x + w / 2, y + d / 2, h + 1.5);
+  return (
+    <g>
+      <Slab o={o} x={x} y={y} z={0} w={w} d={d} h={h} rx={Math.min(w, d) * 0.42} top="#F1D9A0" side="url(#fl-sack)" />
+      <ellipse cx={tx} cy={ty} rx="3" ry="1.8" fill="#D8B26A" />
+      <path d={`M ${tx - 1.2} ${ty - 0.5} l -1.4 -2.4 M ${tx + 1.2} ${ty - 0.5} l 1.6 -2.2`} stroke="#B98C45" strokeWidth="1" strokeLinecap="round" />
+      {label && (
+        <g transform={faceL(at(o, x, y + d, 0))}>
+          <rect x={w * 0.18} y={h * 0.22} width={w * 0.64} height={h * 0.46} rx="1.2" fill="#FFFDF5" />
+          <ellipse cx={w / 2} cy={h * 0.45} rx={w * 0.14} ry={h * 0.14} fill={GREEN} transform={`rotate(-30 ${w / 2} ${h * 0.45})`} />
+        </g>
+      )}
+    </g>
+  );
+}
+
 /* ---------- the stations ---------- */
 
 export type Step = { app: string; screen: string; text: string };
@@ -257,59 +319,56 @@ export const stations: Station[] = [
     tall: 40,
     draw: (o) => (
       <>
-        {/* the warehouse */}
-        <Box o={o} x={-31} y={-25} z={0} w={33} d={35} h={20} top="#F1F5ED" left="#E4EBDE" right="#C2D6B6" />
-        <polygon
-          points={poly([
-            [o.x + 2, o.y - 25, o.z + 20],
-            [o.x + 2, o.y + 10, o.z + 20],
-            [o.x + 2, o.y - 7.5, o.z + 31],
-          ])}
-          fill="#DCE5D5"
-        />
-        <g transform={faceL(at(o, -31, 10, 0))}>
-          <rect x="9" y="0" width="16" height="15" fill="#9AA79B" />
-          {[2.5, 5, 7.5, 10, 12.5].map((v) => (
-            <path key={v} d={`M 9 ${v} h 16`} stroke="#7F8C80" strokeWidth="0.8" />
+        {/* the tractor: wheels on the far side first, then the body, then the near wheels */}
+        <Wheel o={o} x={-6} y={-9} z={10} r={10} rim="#FFC43B" />
+        <Wheel o={o} x={17} y={-7} z={6} r={6} rim="#FFC43B" />
+        <Box o={o} x={-12} y={-6} z={4} w={36} d={12} h={4} top="#3E524B" left="#33453F" right="#2A3934" />
+        <Box o={o} x={-13} y={-8} z={8} w={16} d={16} h={6} top="#2CCF47" left="#0DB726" right="#02991E" />
+        <Box o={o} x={-13} y={-8} z={14} w={16} d={16} h={12} top="#FFFFFF" left="#B8E9F7" right="#86CCE2" />
+        <g transform={faceL(at(o, -13, 8, 14))} fill="none" stroke="#0B3B45" strokeOpacity="0.55" strokeWidth="1">
+          <path d="M 0.5 0 V 12 M 15.5 0 V 12 M 0 0.5 H 16" />
+          <path d="M 3 3 L 7 9" stroke="#FFFFFF" strokeOpacity="0.8" />
+        </g>
+        <g transform={faceR(at(o, 3, 8, 14))} fill="none" stroke="#0B3B45" strokeOpacity="0.45" strokeWidth="1">
+          <path d="M 0.5 0 V 12 M 15.5 0 V 12" />
+        </g>
+        <Box o={o} x={-15} y={-10} z={26} w={20} d={20} h={3} top="#FFFDF5" left="#EEE6D2" right="#D9CBA8" />
+        <Box o={o} x={3} y={-6} z={8} w={21} d={12} h={10} top="#2CCF47" left="#0DB726" right="#02991E" />
+        <g transform={faceR(at(o, 24, 6, 8))}>
+          <rect x="2.5" y="2" width="7" height="6.5" rx="1" fill="#1D5A2B" />
+          {[3.6, 5.2, 6.8].map((v) => (
+            <path key={v} d={`M 3.5 ${v} h 5`} stroke="#0B3B45" strokeWidth="0.7" />
+          ))}
+          <circle cx="1.8" cy="7.6" r="1.3" fill="#FFF2B8" />
+          <circle cx="10.2" cy="7.6" r="1.3" fill="#FFF2B8" />
+        </g>
+        <g transform={faceL(at(o, 3, 6, 8))}>
+          <rect x="3" y="3.2" width="15" height="1.4" rx="0.7" fill="#FFFFFF" fillOpacity="0.7" />
+        </g>
+        <Cyl o={o} x={18} y={-2} z={18} r={1.1} h={9} top="#5C6864" side="#4A5550" />
+        <g transform={`translate(${at(o, 18, -2, 29).join(' ')})`}>
+          {[0, 1].map((k) => (
+            <circle key={k} r="2.4" fill="#E9EEE9">
+              <animateTransform attributeName="transform" type="translate" values="0 0; -3 -11" dur="2.4s" begin={`${k * 1.2}s`} repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0.9;0" dur="2.4s" begin={`${k * 1.2}s`} repeatCount="indefinite" />
+              <animate attributeName="r" values="1.8;4" dur="2.4s" begin={`${k * 1.2}s`} repeatCount="indefinite" />
+            </circle>
           ))}
         </g>
-        <polygon
-          points={poly([
-            [o.x - 32, o.y + 11, o.z + 20],
-            [o.x + 3, o.y + 11, o.z + 20],
-            [o.x + 3, o.y - 7.5, o.z + 31],
-            [o.x - 32, o.y - 7.5, o.z + 31],
-          ])}
-          fill="#72BF09"
-        />
-        {[-28, -23, -18, -13, -8, -3, 2].map((x) => (
-          <polyline
-            key={x}
-            points={poly([
-              [o.x + x, o.y + 11, o.z + 20],
-              [o.x + x, o.y - 7.5, o.z + 31],
-            ])}
-            fill="none"
-            stroke="#609E0F"
-            strokeWidth="0.9"
-          />
-        ))}
-        <Slab o={o} x={-10} y={13} z={0} w={8} d={9} h={9} rx={3} top="#F8EACA" side="url(#fl-sack)" />
-        {/* the village store (KriShop) */}
-        <Box o={o} x={7} y={4} z={0} w={20} d={18} h={14} top="#FFF8E8" left="#FFF3DA" right="#F4DEAC" />
-        <g transform={faceL(at(o, 7, 22, 0))}>
-          <rect x="7" y="0" width="6" height="9" rx="0.8" fill={TEAL} />
-          <rect x="1.5" y="4" width="4.5" height="5" rx="0.8" fill="#A9EDFF" />
-          <rect x="14" y="4" width="4.5" height="5" rx="0.8" fill="#A9EDFF" />
-          {[0, 1, 2, 3, 4].map((k) => (
-            <rect key={k} x={k * 4} y="10.5" width="4" height="3.5" fill={k % 2 ? '#FFFFFF' : LIME} />
-          ))}
-        </g>
-        <Box o={o} x={6} y={3} z={14} w={22} d={20} h={2.5} top="#2CCF47" left="#0DB726" right="#02991E" />
-        <g transform={`translate(${at(o, 17, 13, 17).join(' ')})`}>
-          <rect x="-9" y="-10" width="18" height="10" rx="3" fill="#FFFFFF" stroke="#CFE7C5" />
-          <path d="M -3 -2.5 C -3 -7.5 1.5 -8.2 3.5 -8.2 C 3.5 -4 0.8 -2.5 -3 -2.5 Z" fill={GREEN} />
-        </g>
+        <Wheel o={o} x={-6} y={12} z={10} r={10} rim="#FFC43B" />
+        <Wheel o={o} x={17} y={9} z={6} r={6} rim="#FFC43B" />
+        {/* seed, in jute sacks: one tied with its label, one open */}
+        <Sack o={o} x={-31} y={14} w={11} d={9} h={14} label />
+        <Slab o={o} x={-18} y={20} z={0} w={10} d={8} h={10} rx={3.5} top="#E9B44C" side="url(#fl-sack)" />
+        {[
+          [-15.5, 22.5],
+          [-12, 23],
+          [-14, 25.5],
+          [-11, 26],
+        ].map(([x, y], k) => {
+          const [cx, cy] = at(o, x, y, 10.4);
+          return <ellipse key={k} cx={cx} cy={cy} rx="1.1" ry="0.7" fill="#9C6A2E" />;
+        })}
       </>
     ),
   },
@@ -415,55 +474,96 @@ export const stations: Station[] = [
       { app: 'Supplier Connect', screen: 'supplier-orders', text: 'Institutional and export buyers place orders with clear standards.' },
       { app: 'Supplier Connect', screen: 'supplier-dispatch', text: 'Quality checked at every hand-off, then dispatched.' },
     ],
-    tall: 32,
+    tall: 40,
     draw: (o) => {
-      const stall = (x: number, y: number, a: string, b: string, goods: string[]) => (
-        <g>
-          <Box o={o} x={x} y={y} z={0} w={16} d={11} h={7} top="#FCC368" left="#F0B24F" right="#D79633" />
-          {goods.map((c, k) => {
-            const [cx, cy] = at(o, x + 3.5 + k * 4.5, y + 4 + (k % 2) * 3, 8.5);
-            return <circle key={k} cx={cx} cy={cy} r="2.4" fill={c} stroke="#00000018" strokeWidth="0.5" />;
-          })}
-          <polyline
-            points={poly([
-              [o.x + x, o.y + y + 11, o.z + 7],
-              [o.x + x, o.y + y + 11, o.z + 20],
-            ])}
-            stroke="#A1692C"
-            strokeWidth="1.1"
-            fill="none"
-          />
-          <polyline
-            points={poly([
-              [o.x + x + 16, o.y + y + 11, o.z + 7],
-              [o.x + x + 16, o.y + y + 11, o.z + 20],
-            ])}
-            stroke="#A1692C"
-            strokeWidth="1.1"
-            fill="none"
-          />
-          {[0, 1, 2, 3].map((k) => (
-            <polygon
-              key={k}
-              points={poly([
-                [o.x + x - 1 + k * 4.5, o.y + y - 1, o.z + 24],
-                [o.x + x + 3.5 + k * 4.5, o.y + y - 1, o.z + 24],
-                [o.x + x + 3.5 + k * 4.5, o.y + y + 13, o.z + 20],
-                [o.x + x - 1 + k * 4.5, o.y + y + 13, o.z + 20],
-              ])}
-              fill={k % 2 ? b : a}
-            />
-          ))}
-        </g>
-      );
+      const pole = (x: number, y: number, h: number) => <Cyl o={o} x={x} y={y} z={0} r={1} h={h} top="#E2C07A" side="#C79B4F" />;
+      const N = 8;
+      const R = 12;
+      const [ux, uy] = [21, 9];
+      const rim = Array.from({ length: N }, (_, i) => {
+        const a = (i / N) * Math.PI * 2;
+        return [ux + Math.cos(a) * R, uy + Math.sin(a) * R] as [number, number];
+      });
+      const order = rim.map((_, i) => i).sort((a, b) => rim[a][0] + rim[a][1] + rim[(a + 1) % N][0] + rim[(a + 1) % N][1] - (rim[b][0] + rim[b][1] + rim[(b + 1) % N][0] + rim[(b + 1) % N][1]));
       return (
         <>
-          {stall(-30, -22, '#FFA928', '#FFF4DC', ['#FF7113', '#8BDD1A', '#FF7113'])}
-          {stall(-8, -28, '#2CCF47', '#F4FEE3', ['#A7F831', '#FFC43B', '#8BDD1A'])}
-          {stall(6, -4, '#FF462D', '#FFEFE8', ['#FFA928', '#6DD007', '#FF7113'])}
-          <Box o={o} x={-22} y={12} z={0} w={9} d={9} h={8} top="#CAFA81" left="#A1EB3D" right="#87CF2C" />
-          <Box o={o} x={-22} y={12} z={8} w={9} d={9} h={7} top="#FFD65B" left="#FFC635" right="#FFB507" />
-          <Box o={o} x={-11} y={16} z={0} w={9} d={9} h={8} top="#FFB066" left="#FF9538" right="#F37B10" />
+          {/* a stall under a blue tarp on bamboo poles */}
+          {pole(-29, -27, 27)}
+          {pole(1, -27, 27)}
+          <Box o={o} x={-29} y={-25} z={0} w={30} d={13} h={6} top="#D9A866" left="#C18C4C" right="#A8733A" />
+          <Basket o={o} x={-23} y={-18.5} z={6} r={4.6} goods={['#E8452C', '#F0553A', '#C8321F']} />
+          <Basket o={o} x={-13.5} y={-18.5} z={6} r={4.6} goods={['#3FA535', '#56BE3F', '#2E8A2A']} />
+          <Basket o={o} x={-4} y={-18.5} z={6} r={4.6} goods={['#6B3FA0', '#7E4EB5', '#58308A']} />
+          {pole(-29, -10, 21)}
+          {pole(1, -10, 21)}
+          <polygon
+            points={poly([
+              [o.x - 31, o.y - 29, o.z + 27],
+              [o.x + 3, o.y - 29, o.z + 27],
+              [o.x + 3, o.y - 8, o.z + 21],
+              [o.x - 31, o.y - 8, o.z + 21],
+            ])}
+            fill="#2F80D8"
+          />
+          {[-24, -14, -4].map((x) => (
+            <polygon
+              key={x}
+              points={poly([
+                [o.x + x, o.y - 29, o.z + 27],
+                [o.x + x + 4, o.y - 29, o.z + 27],
+                [o.x + x + 4, o.y - 8, o.z + 21],
+                [o.x + x, o.y - 8, o.z + 21],
+              ])}
+              fill="#5AA6F0"
+            />
+          ))}
+          <polyline
+            points={poly([
+              [o.x - 31, o.y - 8, o.z + 21],
+              [o.x + 3, o.y - 8, o.z + 21],
+            ])}
+            stroke="#1F63B0"
+            strokeWidth="1.4"
+            fill="none"
+          />
+          {/* sacks of rice and potatoes */}
+          <Sack o={o} x={-31} y={0} w={11} d={9} h={11} />
+          <Slab o={o} x={-27} y={13} z={0} w={11} d={9} h={8} rx={3.8} top="#C9965A" side="url(#fl-sack)" />
+          {[
+            [-24, 15.5],
+            [-20, 15],
+            [-22.5, 18.5],
+            [-18.5, 18.5],
+            [-24.5, 19.5],
+          ].map(([x, y], k) => {
+            const [cx, cy] = at(o, x, y, 8.8);
+            return <ellipse key={k} cx={cx} cy={cy} rx="2.2" ry="1.7" fill={k % 2 ? '#B8834A' : '#D0A066'} />;
+          })}
+          {/* a mat of produce under a market umbrella */}
+          <rect x={o.x + 4} y={o.y - 8} width="26" height="26" rx="2" transform={flat(o.z + 0.4)} fill="#E9CF97" stroke="#D2B06C" strokeWidth="1" />
+          <Basket o={o} x={11} y={-1} z={0} r={5.2} goods={['#F08A24', '#F59D3A', '#E07A14']} />
+          <Basket o={o} x={23} y={0} z={0} r={5} goods={['#6DBE2E', '#86D14A', '#58A51F']} />
+          {pole(ux, uy, 27)}
+          <Basket o={o} x={12} y={12} z={0} r={5} goods={['#C2456B', '#D45A7E', '#A8365A']} />
+          <Basket o={o} x={24} y={13} z={0} r={4.6} goods={['#FFD23F', '#FFC21A', '#F2B705']} />
+          {order.map((i) => {
+            const [ax, ay] = rim[i];
+            const [bx, by] = rim[(i + 1) % N];
+            return (
+              <polygon
+                key={i}
+                points={poly([
+                  [o.x + ax, o.y + ay, o.z + 26],
+                  [o.x + bx, o.y + by, o.z + 26],
+                  [o.x + ux, o.y + uy, o.z + 31],
+                ])}
+                fill={i % 2 ? '#FFF1DE' : '#FF7113'}
+                stroke={i % 2 ? '#F3D9B8' : '#E85F05'}
+                strokeWidth="0.6"
+                strokeLinejoin="round"
+              />
+            );
+          })}
         </>
       );
     },
@@ -568,36 +668,63 @@ export const stations: Station[] = [
       { app: 'Bangla Voice AI', screen: 'voice-credit', text: 'What the farmer shares adds to the next credit assessment; the credit team decides.' },
       { app: 'iFarmer apps', screen: 'launcher', text: 'One platform for the whole season. Then the next one begins.' },
     ],
-    tall: 26,
-    draw: (o) => (
-      <>
-        <Slab o={o} x={-26} y={-26} z={0} w={52} d={52} h={6} rx={6} top="#B1793B" side="url(#fl-soil)" />
-        {[-14, 0, 14].map((x) =>
-          [-14, 0, 14].map((y, j) => {
-            const [sx, sy] = at(o, x, y, 6);
+    tall: 40,
+    draw: (o) => {
+      // the season's numbers, rising: a bar for each season and the line through them
+      const bars = [7, 11, 15, 20];
+      return (
+        <>
+          {/* seedlings for the season to come */}
+          <Slab o={o} x={-31} y={-18} z={0} w={18} d={11} h={4} rx={4} top="#B1793B" side="url(#fl-soil)" />
+          {[-27, -22, -17].map((x, j) => {
+            const [sx, sy] = at(o, x, -12.5, 4);
             return (
-              <g key={`${x}${y}`} transform={`translate(${sx} ${sy})`}>
+              <g key={x} transform={`translate(${sx} ${sy})`}>
                 <g>
-                  <animateTransform
-                    attributeName="transform"
-                    type="rotate"
-                    values="-6;6;-6"
-                    dur="3.4s"
-                    begin={`${-((x + 14) / 14 + j) * 0.5}s`}
-                    repeatCount="indefinite"
-                    calcMode="spline"
-                    keySplines="0.45 0 0.55 1; 0.45 0 0.55 1"
-                  />
+                  <animateTransform attributeName="transform" type="rotate" values="-6;6;-6" dur="3.4s" begin={`${-j * 0.6}s`} repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1" />
                   <path d="M 0 0 V -9" stroke="#44AA0B" strokeWidth="1.6" strokeLinecap="round" />
                   <path d="M 0 -6 C -7 -6 -8 -12 -8 -13 C -3 -13 0 -10 0 -6 Z" fill="#8BDD1A" />
                   <path d="M 0 -8 C 6 -8 8 -14 8 -15 C 3 -15 0 -12 0 -8 Z" fill="#ABF943" />
                 </g>
               </g>
             );
-          }),
-        )}
-      </>
-    ),
+          })}
+          {/* the record book, open */}
+          <Slab o={o} x={-29} y={1} z={0} w={25} d={19} h={2.4} rx={1.5} top="#0DB726" side="#02991E" />
+          <g transform={flat(o.z + 2.7)}>
+            <rect x={o.x - 28} y={o.y + 2} width="11" height="17" rx="0.8" fill="#FFFDF5" />
+            <rect x={o.x - 16} y={o.y + 2} width="11" height="17" rx="0.8" fill="#FFFFFF" />
+            <path d={`M ${o.x - 16.5} ${o.y + 2} V ${o.y + 19}`} stroke="#C9D8C2" strokeWidth="0.8" />
+            {[5.5, 8.5, 11.5, 14.5].map((v) => (
+              <path key={v} d={`M ${o.x - 26.5} ${o.y + v} h 8 M ${o.x - 14.5} ${o.y + v} h 8`} stroke="#CFE0C8" strokeWidth="0.6" />
+            ))}
+            <path d={`M ${o.x - 14} ${o.y + 17} h 7`} stroke={GREEN} strokeWidth="1" strokeLinecap="round" strokeDasharray="8" strokeDashoffset="8">
+              <animate attributeName="stroke-dashoffset" values="8;0;0;8" keyTimes="0;0.45;0.9;1" dur="3.2s" repeatCount="indefinite" />
+            </path>
+            <path d={`M ${o.x - 26} ${o.y + 17} l 1.5 1.4 l 3 -3`} fill="none" stroke={GREEN} strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
+            <rect x={o.x - 11} y={o.y + 8} width="13" height="1.8" rx="0.9" fill="#FFC43B" transform={`rotate(-35 ${o.x - 11} ${o.y + 8})`} />
+          </g>
+          {/* the chart, standing */}
+          <Cyl o={o} x={8} y={-18} z={0} r={1} h={9} top="#9FB0A0" side="#8A9B8B" />
+          <Cyl o={o} x={8} y={4} z={0} r={1} h={9} top="#9FB0A0" side="#8A9B8B" />
+          <Box o={o} x={6} y={-24} z={9} w={3} d={32} h={26} top="#FFFFFF" left="#E4EBDE" right="#FFFFFF" />
+          <g transform={faceR(at(o, 9, 8, 9))}>
+            <rect x="1.5" y="1.5" width="29" height="23" rx="1.5" fill="#F3FAEC" />
+            {bars.map((hgt, k) => (
+              <rect key={k} x={4 + k * 6.4} y="3.5" width="4.4" height={hgt} rx="0.8" fill={k === bars.length - 1 ? '#9BDD2E' : '#C6E89A'}>
+                <animate attributeName="height" values={`${hgt * 0.45};${hgt};${hgt};${hgt * 0.45}`} keyTimes="0;0.4;0.85;1" dur="3.2s" begin={`${k * 0.15}s`} repeatCount="indefinite" calcMode="spline" keySplines="0.3 0 0.2 1; 0 0 1 1; 0.4 0 0.6 1" />
+              </rect>
+            ))}
+            <polyline points="5,9 12.5,13 18.5,15.5 25.5,21.5" fill="none" stroke={GREEN} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="26" strokeDashoffset="26">
+              <animate attributeName="stroke-dashoffset" values="26;0;0;26" keyTimes="0;0.45;0.85;1" dur="3.2s" repeatCount="indefinite" />
+            </polyline>
+            <circle cx="25.5" cy="21.5" r="1.6" fill="#FF7113">
+              <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.5;0.85;1" dur="3.2s" repeatCount="indefinite" />
+            </circle>
+          </g>
+        </>
+      );
+    },
   },
 ];
 
