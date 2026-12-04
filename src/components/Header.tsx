@@ -99,15 +99,11 @@ export function Header() {
           </ul>
         </nav>
 
-        <div className="ml-auto hidden items-center gap-3 lg:ml-2 lg:flex">
-          <a
-            href={HOTLINE_TEL}
-            className="hidden text-sm font-semibold text-ink-soft hover:text-field xl:inline"
-            title="Free hotline, Saturday to Thursday, 10 AM to 6 PM"
+        <div className="ml-auto hidden items-center lg:ml-2 lg:flex">
+          <Link
+            href="/contact/"
+            className="rounded-full px-3 py-2 text-[15px] font-bold text-field underline-offset-4 transition-colors hover:text-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-field"
           >
-            {HOTLINE}
-          </a>
-          <Link href="/contact/" className="btn-primary !px-5 !py-2.5 !shadow-none">
             Contact us
           </Link>
         </div>

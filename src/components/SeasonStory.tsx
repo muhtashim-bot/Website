@@ -8,7 +8,7 @@
  * slips into the background and revolves so each chapter's station turns to face the reader at a
  * fixed spot below the words, where it shows in full colour while the rest of the map fades far
  * back. The chapter points run down the far left (in one of a few styles, see ChapterNav); beside
- * them the chapter told in words, and beside the words an album print of the moment with the
+ * them the chapter told in words, and beside the words a photo of the moment with the
  * phone and its app on its side.
  *
  * The stage is designed at a fixed size (1440 x 816 on wide screens, 390 x 760 on phones) and
@@ -162,9 +162,11 @@ const WIDE = {
   edge: { dir: 180, from: 400, to: 580 },
   facing: 125,
   intro: { x: 1040, y: 112, w: 370 },
-  nav: { x: 0, w: 260 },
+  // the chapter points; the one in focus sits on the line of the chapter's title
+  nav: { x: 0, w: 260, focus: 156 },
   text: { x: 290, y: 104, w: 380 },
-  buttons: { x: 290, y: 404 },
+  // back and next, one above the other on the phone's right
+  buttons: { x: 1362, y: 370 },
   // the photo beside the words, the phone at its side
   card: { x: 712, y: 92, w: 430, photo: 330, cap: 58 },
   phone: { x: 1096, y: 150, w: 252 },
@@ -474,7 +476,7 @@ export function SeasonStory() {
             <button
               type="button"
               onClick={() => goTo(0)}
-              className={`rounded-full bg-field font-bold text-white shadow-[0_14px_30px_-16px_rgba(3,143,47,0.8)] transition-colors hover:bg-[#027a28] ${narrow ? "mt-5 px-7 py-3.5 text-[1rem]" : "mt-[30px] px-[34px] py-4 text-[18px]"}`}
+              className={`rounded-full bg-field font-bold text-white transition-colors hover:bg-[#027a28] ${narrow ? "mt-5 px-7 py-3.5 text-[1rem]" : "mt-[30px] px-[34px] py-4 text-[18px]"}`}
             >
               Follow a season
             </button>
@@ -569,6 +571,7 @@ export function SeasonStory() {
                 k={k}
                 live={story}
                 h={L.h}
+                focus={L.nav!.focus}
                 goTo={goTo}
               />
             </nav>
@@ -597,7 +600,7 @@ export function SeasonStory() {
                 }}
               >
                 <p
-                  className={`font-bold text-field ${narrow ? "text-[13px]" : "text-[15px]"}`}
+                  className={`font-semibold text-[#6F877D] ${narrow ? "text-[13px] leading-5" : "text-[15px] leading-5"}`}
                 >
                   Chapter {c.word}: {c.stage}
                 </p>
@@ -616,7 +619,7 @@ export function SeasonStory() {
           </div>
           {L.buttons && (
             <div
-              className="absolute flex gap-2.5"
+              className="absolute flex flex-col gap-1"
               style={{
                 left: L.buttons.x,
                 top: L.buttons.y,
@@ -634,7 +637,7 @@ export function SeasonStory() {
                 title={
                   step > 0 ? CHAPTERS[step - 1]?.short : "Back to the start"
                 }
-                className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[#CFDCC9] bg-white text-ink transition-colors hover:border-field hover:text-field"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-[#7E978C] transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-field"
               >
                 <Chevron dir="back" />
               </button>
@@ -647,39 +650,26 @@ export function SeasonStory() {
                     : `Next, chapter ${CHAPTERS[step + 1]?.word}: ${CHAPTERS[step + 1]?.title}`
                 }
                 title={step >= N - 1 ? "Continue" : CHAPTERS[step + 1]?.short}
-                className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-field text-white shadow-[0_12px_26px_-14px_rgba(3,143,47,0.8)] transition-colors hover:bg-[#027a28]"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-field transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-field"
               >
                 <Chevron dir="next" />
               </button>
             </div>
           )}
 
-          {/* an album print of the moment, another tucked behind it */}
-          <div
-            aria-hidden
-            className="absolute rounded-md bg-white shadow-[0_18px_40px_-26px_rgba(2,43,54,0.45)]"
-            style={{
-              left: L.card.x + 12,
-              top: L.card.y + 10,
-              width: L.card.w,
-              height: L.card.photo + L.card.cap + 12,
-              transform: "rotate(3.2deg)",
-              ...fade(story, 0.35),
-            }}
-          />
+          {/* the photo of the moment, with a line under it */}
           <figure
-            className="absolute m-0 rounded-md bg-white shadow-[0_28px_50px_-28px_rgba(2,43,54,0.55)]"
+            className="absolute m-0"
             style={{
               left: L.card.x,
               top: L.card.y,
               width: L.card.w,
-              padding: narrow ? "8px 8px 0" : "12px 12px 0",
               ...fade(story, 0.35),
-              transform: `rotate(-2deg) translateY(${story ? 0 : 60}px)`,
+              transform: `translateY(${story ? 0 : 60}px)`,
             }}
           >
             <div
-              className="relative overflow-hidden rounded-[3px] bg-[#DCE8D2]"
+              className={`relative overflow-hidden bg-[#DCE8D2] ${narrow ? "rounded-xl" : "rounded-[20px]"}`}
               style={{ height: L.card.photo }}
             >
               {CHAPTERS.map((c, j) => (
@@ -692,7 +682,7 @@ export function SeasonStory() {
                   className="absolute inset-0 h-full w-full object-cover"
                   style={{
                     opacity: j === step ? 1 : 0,
-                    transform: `scale(${j === step ? 1.04 : 1.12})`,
+                    transform: `scale(${j === step ? 1.03 : 1.1})`,
                     transition: `opacity 1s ease, transform 2.4s ${SOFT}`,
                   }}
                 />
@@ -702,7 +692,7 @@ export function SeasonStory() {
               {CHAPTERS.map((c, j) => (
                 <span
                   key={c.station}
-                  className={`absolute inset-x-2 text-center font-semibold text-[#3B4F47] ${narrow ? "top-[12px] text-[12.5px] leading-tight" : "top-[16px] text-[15px]"}`}
+                  className={`absolute left-0 right-0 font-medium text-[#6F877D] ${narrow ? "top-[8px] text-[12.5px] leading-tight" : "top-[14px] text-[14px]"}`}
                   style={{
                     opacity: j === step ? 1 : 0,
                     transition: swap(

@@ -1,30 +1,28 @@
 "use client";
 
 /*
- * The season story's chapter points on wide screens, in five styles to choose between:
+ * The season story's chapter points on wide screens, in five styles to choose between. In every
+ * style the chapter in focus sits on one line, `focus`, which the parent sets to the line of the
+ * chapter's title beside it, so the two read across as one row.
  *
- *  column  the chapters in a column that slides so the current one sits in the middle
- *  rail    a rail of station icons; the current one grows and shows its name and app
- *  pipe    a pipe like the map's, filling down to the current station, with name-and-app pills
- *  drum    the chapter names on a drum that turns as the reader scrolls, like the map; the one
- *          in focus shows its icon, the others fade with distance
- *  count   a large rolling chapter number, its name, and seven short marks to jump between
- *  pipedrum the pipe wound round the drum: the stops and their name-and-app pills turn with it,
- *           the pipe filled up to the stop that faces the reader
+ *  drum     the names on a drum that turns a notch with each chapter, the way the map turns; the
+ *           one in focus shows its icon, the rest fade with distance
+ *  list     the seven names as a plain list that slides; the one in focus grows and shows its icon
+ *  ticker   only the one before, the one in focus and the one after, rolling up like a counter
+ *  track    a hairline with a tick for each chapter; only the one in focus is named
+ *  numbers  a column of chapter numbers; the one in focus opens out into its name
  *
  * Each style fills a box the full height of the stage; the parent places and fades it.
  */
 import type { CSSProperties } from "react";
 
-export type NavStyle =
-  "column" | "rail" | "pipe" | "drum" | "count" | "pipedrum";
+export type NavStyle = "drum" | "list" | "ticker" | "track" | "numbers";
 export const NAV_STYLES: NavStyle[] = [
-  "column",
-  "rail",
-  "pipe",
   "drum",
-  "count",
-  "pipedrum",
+  "list",
+  "ticker",
+  "track",
+  "numbers",
 ];
 
 export type NavItem = {
@@ -40,9 +38,10 @@ export type NavItem = {
 type Props = {
   variant: NavStyle;
   items: NavItem[];
-  k: number; // the current chapter
+  k: number; // the chapter in focus
   live: boolean; // the story is showing
   h: number; // the stage's height
+  focus: number; // the line the chapter in focus sits on
   goTo: (j: number) => void;
 };
 
@@ -51,7 +50,7 @@ const SOFT = "cubic-bezier(.2,.7,.2,1)";
 const INK = "#022B36";
 const FIELD = "#038F2F";
 const LIME = "#DDFF80";
-const MUTED = "#8FA79A";
+const MUTED = "#7E978C";
 const LINE = "#E2EADB";
 
 function Icon({ d, size = 18 }: { d: string; size?: number }) {
@@ -72,336 +71,70 @@ function Icon({ d, size = 18 }: { d: string; size?: number }) {
   );
 }
 
-export function ChapterNav(props: Props) {
-  const { variant } = props;
-  if (variant === "rail") return <Rail {...props} />;
-  if (variant === "pipe") return <Pipe {...props} />;
-  if (variant === "drum") return <Drum {...props} />;
-  if (variant === "count") return <Count {...props} />;
-  if (variant === "pipedrum") return <PipeDrum {...props} />;
-  return <Column {...props} />;
+/* the icon of the chapter in focus, in its lime disc */
+function Badge({
+  d,
+  on,
+  size = 44,
+}: {
+  d: string;
+  on: boolean;
+  size?: number;
+}) {
+  return (
+    <span
+      className="absolute left-0 flex items-center justify-center rounded-full"
+      style={{
+        top: -size / 2,
+        width: size,
+        height: size,
+        background: LIME,
+        color: "#03702A",
+        opacity: on ? 1 : 0,
+        transform: `scale(${on ? 1 : 0.6})`,
+        transition: `opacity .6s ease ${on ? ".3s" : "0s"}, transform .7s ${SOFT} ${on ? ".3s" : "0s"}`,
+      }}
+    >
+      <Icon d={d} size={size * 0.48} />
+    </span>
+  );
 }
+
+// a top and bottom fade for a column whose focus line sits at `focus`
+const edges = (focus: number, h: number, above = 150) => {
+  const a = Math.max(0, focus - above);
+  const m = `linear-gradient(180deg, transparent ${a}px, #000 ${a + 70}px, #000 ${h - 190}px, transparent ${h - 40}px)`;
+  return { WebkitMaskImage: m, maskImage: m } as CSSProperties;
+};
 
 const label = (c: NavItem) => `Chapter ${c.word}: ${c.title}`;
 
-/* the column: the current chapter held in the middle, the rest fading above and below */
-function Column({ items, k, live, h, goTo }: Props) {
-  const GAP = 92;
-  const rowY = (j: number) => 40 + j * GAP;
-  const N = items.length;
-  const fadeMask =
-    "linear-gradient(180deg, transparent 0%, #000 30%, #000 70%, transparent 100%)";
-  return (
-    <div
-      className="absolute inset-0 overflow-hidden"
-      style={{ WebkitMaskImage: fadeMask, maskImage: fadeMask }}
-    >
-      <div
-        className="absolute left-0 top-0 w-full"
-        style={{
-          transform: `translateY(${h / 2 - rowY(k)}px)`,
-          transition: `transform 1s ${EASE}`,
-        }}
-      >
-        <div
-          className="absolute w-[2px]"
-          style={{
-            left: 15,
-            top: rowY(0),
-            height: rowY(N - 1) - rowY(0),
-            background: LINE,
-          }}
-        />
-        <div
-          className="absolute w-[2px]"
-          style={{
-            left: 15,
-            top: rowY(0),
-            height: rowY(k) - rowY(0),
-            background: FIELD,
-            transition: `height 1s ${EASE}`,
-          }}
-        />
-        <ol>
-          {items.map((c, j) => {
-            const now = j === k;
-            const done = j < k;
-            const d = Math.abs(j - k);
-            return (
-              <li key={c.station}>
-                <button
-                  type="button"
-                  onClick={() => goTo(j)}
-                  aria-current={now && live ? "step" : undefined}
-                  aria-label={label(c)}
-                  className="absolute left-0 flex h-16 w-full items-center gap-4 text-left"
-                  style={{
-                    top: rowY(j) - 32,
-                    opacity: [1, 0.6, 0.34][d] ?? 0.14,
-                    transition: "opacity .8s ease",
-                  }}
-                >
-                  <span className="flex w-8 flex-none justify-center">
-                    <span
-                      className="block rounded-full border-2"
-                      style={{
-                        width: now ? 22 : 12,
-                        height: now ? 22 : 12,
-                        background: now ? LIME : done ? FIELD : "#FFFFFF",
-                        borderColor: now || done ? FIELD : "#C9D8C2",
-                        boxShadow: now
-                          ? "0 0 0 8px rgba(221,255,128,0.45)"
-                          : "none",
-                        transition: "all .6s ease",
-                      }}
-                    />
-                  </span>
-                  <span
-                    className="block origin-left"
-                    style={{
-                      transform: `scale(${now ? 1 : 0.7})`,
-                      transition: `transform .8s ${SOFT}`,
-                    }}
-                  >
-                    <span
-                      className="block text-[24px] font-bold leading-tight"
-                      style={{
-                        color: now ? INK : done ? "#38574D" : "#6F877D",
-                        transition: "color .6s ease",
-                      }}
-                    >
-                      {c.short}
-                    </span>
-                    <span
-                      className="mt-0.5 block text-[14px] font-semibold text-[#6F877D]"
-                      style={{
-                        opacity: now ? 1 : 0,
-                        transition: "opacity .6s ease",
-                      }}
-                    >
-                      {c.stage}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-    </div>
-  );
-}
-
-/* the rail: station icons on a line; the current one grows and opens a pill with its name and app */
-function Rail({ items, k, live, h, goTo }: Props) {
-  const GAP = 82;
-  const N = items.length;
-  const top = h / 2 - ((N - 1) * GAP) / 2;
-  const y = (j: number) => top + j * GAP;
-  const X = 26; // the line's centre
-  return (
-    <div className="absolute inset-0">
-      <div
-        className="absolute w-[2px] rounded"
-        style={{
-          left: X - 1,
-          top: y(0),
-          height: y(N - 1) - y(0),
-          background: LINE,
-        }}
-      />
-      <div
-        className="absolute w-[2px] rounded"
-        style={{
-          left: X - 1,
-          top: y(0),
-          height: y(k) - y(0),
-          background: FIELD,
-          transition: `height 1s ${EASE}`,
-        }}
-      />
-      <ol>
-        {items.map((c, j) => {
-          const now = j === k;
-          const done = j < k;
-          const size = now ? 52 : 36;
-          return (
-            <li
-              key={c.station}
-              className="group absolute"
-              style={{ left: 0, top: y(j) - 26, height: 52 }}
-            >
-              <button
-                type="button"
-                onClick={() => goTo(j)}
-                aria-current={now && live ? "step" : undefined}
-                aria-label={label(c)}
-                className="flex h-[52px] items-center text-left"
-              >
-                <span className="flex w-[52px] flex-none items-center justify-center">
-                  <span
-                    className="flex items-center justify-center rounded-full border-2"
-                    style={{
-                      width: size,
-                      height: size,
-                      background: now ? LIME : done ? FIELD : "#FFFFFF",
-                      borderColor: now || done ? FIELD : "#D6E2CF",
-                      color: now ? "#03702A" : done ? "#FFFFFF" : MUTED,
-                      boxShadow: now
-                        ? "0 0 0 8px rgba(221,255,128,0.42), 0 10px 22px -12px rgba(3,143,47,0.6)"
-                        : "none",
-                      transition: `all .7s ${SOFT}`,
-                    }}
-                  >
-                    <Icon d={c.icon} size={now ? 22 : 16} />
-                  </span>
-                </span>
-                {/* the current one's pill; the others show theirs on hover */}
-                <span
-                  className={`ml-3 whitespace-nowrap rounded-2xl border bg-white px-4 py-2 shadow-[0_14px_30px_-20px_rgba(2,43,54,0.5)] ${now ? "" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"}`}
-                  style={{
-                    borderColor: now ? "#BFE38A" : "#E2EADB",
-                    transform: `translateX(${now ? 0 : -8}px)`,
-                    transition: `opacity .5s ease, transform .7s ${SOFT}`,
-                  }}
-                >
-                  <span
-                    className={`block font-bold leading-tight text-ink ${now ? "text-[19px]" : "text-[15px]"}`}
-                  >
-                    {c.short}
-                  </span>
-                  <span className="mt-0.5 block text-[12.5px] font-semibold text-field">
-                    {c.app}
-                  </span>
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  );
-}
-
-/* the pipe: drawn like the map's pipes, filling to the current station, with a slow streak running down it */
-function Pipe({ items, k, live, h, goTo }: Props) {
-  const GAP = 86;
-  const N = items.length;
-  const top = h / 2 - ((N - 1) * GAP) / 2;
-  const y = (j: number) => top + j * GAP;
-  const X = 20; // the pipe's centre
-  const W = 10;
-  return (
-    <div className="absolute inset-0">
-      {/* the pipe */}
-      <div
-        className="absolute rounded-full"
-        style={{
-          left: X - W / 2,
-          top: y(0) - 6,
-          width: W,
-          height: y(N - 1) - y(0) + 12,
-          background: "linear-gradient(90deg, #E4ECDD, #F7FAF3 45%, #DCE6D3)",
-          boxShadow: "inset 0 0 0 1px #D6E2CF",
-        }}
-      />
-      {/* what has flowed through it so far */}
-      <div
-        className="absolute overflow-hidden rounded-full"
-        style={{
-          left: X - W / 2 + 2,
-          top: y(0) - 4,
-          width: W - 4,
-          height: y(k) - y(0) + 8,
-          background: "linear-gradient(90deg, #6FA834, #9BCB52 50%, #5E9A2A)",
-          transition: `height 1.1s ${EASE}`,
-        }}
-      >
-        <div className="cn-streak absolute inset-0" />
-      </div>
-      <ol>
-        {items.map((c, j) => {
-          const now = j === k;
-          const done = j < k;
-          return (
-            <li
-              key={c.station}
-              className="absolute"
-              style={{ left: 0, top: y(j) - 24, height: 48 }}
-            >
-              <button
-                type="button"
-                onClick={() => goTo(j)}
-                aria-current={now && live ? "step" : undefined}
-                aria-label={label(c)}
-                className="flex h-12 items-center text-left"
-              >
-                <span className="flex w-10 flex-none justify-center">
-                  <span
-                    className="block rounded-full"
-                    style={{
-                      width: now ? 22 : 14,
-                      height: now ? 22 : 14,
-                      background: now ? LIME : done ? "#88BB41" : "#FFFFFF",
-                      border: `2px solid ${now || done ? FIELD : "#CBD9C3"}`,
-                      boxShadow: now
-                        ? "0 0 0 7px rgba(221,255,128,0.45)"
-                        : "0 2px 4px rgba(2,43,54,0.12)",
-                      transition: `all .7s ${SOFT}`,
-                    }}
-                  />
-                </span>
-                <span
-                  className="ml-1 block origin-left whitespace-nowrap rounded-xl border bg-white px-3 py-1.5"
-                  style={{
-                    borderColor: now ? "#A8D86A" : "#E1E9DA",
-                    boxShadow: now
-                      ? "0 0 0 4px rgba(221,255,128,0.5), 0 12px 26px -16px rgba(3,143,47,0.55)"
-                      : "0 6px 14px -12px rgba(2,43,54,0.35)",
-                    opacity: now ? 1 : done ? 0.85 : 0.5,
-                    transform: `scale(${now ? 1.14 : 1})`,
-                    transition: `all .7s ${SOFT}`,
-                  }}
-                >
-                  <span
-                    className="block text-[15px] font-bold leading-tight"
-                    style={{ color: now ? "#03702A" : "#2F6B3A" }}
-                  >
-                    {c.short}
-                  </span>
-                  <span className="block text-[11.5px] font-semibold text-[#6F877D]">
-                    {c.app}
-                  </span>
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  );
+export function ChapterNav(props: Props) {
+  const { variant } = props;
+  if (variant === "list") return <List {...props} />;
+  if (variant === "ticker") return <Ticker {...props} />;
+  if (variant === "track") return <Track {...props} />;
+  if (variant === "numbers") return <Numbers {...props} />;
+  return <Drum {...props} />;
 }
 
 /* the drum: the names sit round a drum that turns a notch with every chapter, as the map does */
-function Drum({ items, k, live, h, goTo }: Props) {
+function Drum({ items, k, live, h, focus, goTo }: Props) {
   const ANG = 24;
   const R = 250;
-  const fadeMask =
-    "linear-gradient(180deg, transparent 6%, #000 26%, #000 74%, transparent 94%)";
   return (
     <div
       className="absolute inset-0"
       style={{
         perspective: 900,
-        perspectiveOrigin: `30% ${h / 2}px`,
-        WebkitMaskImage: fadeMask,
-        maskImage: fadeMask,
+        perspectiveOrigin: `30% ${focus}px`,
+        ...edges(focus, h, 140),
       }}
     >
       <div
         className="absolute left-0 w-full"
         style={{
-          top: h / 2,
+          top: focus,
           height: 0,
           transformStyle: "preserve-3d",
           transform: `translateZ(${-R}px) rotateX(${k * ANG}deg)`,
@@ -428,19 +161,8 @@ function Drum({ items, k, live, h, goTo }: Props) {
                 transition: "opacity .9s ease",
               }}
             >
-              {/* the chapter in focus shows its icon; the others are just their names */}
-              <span
-                className="absolute left-0 top-[8px] flex h-11 w-11 items-center justify-center rounded-full"
-                style={{
-                  background: LIME,
-                  color: "#03702A",
-                  boxShadow: "0 10px 22px -12px rgba(3,143,47,0.7)",
-                  opacity: now ? 1 : 0,
-                  transform: `scale(${now ? 1 : 0.6})`,
-                  transition: `opacity .6s ease ${now ? ".35s" : "0s"}, transform .7s ${SOFT} ${now ? ".35s" : "0s"}`,
-                }}
-              >
-                <Icon d={c.icon} size={21} />
+              <span className="absolute left-0 top-[30px]">
+                <Badge d={c.icon} on={now} />
               </span>
               <span
                 className="absolute left-0 top-0 flex h-[60px] items-center whitespace-nowrap text-[30px] font-bold leading-none"
@@ -460,224 +182,258 @@ function Drum({ items, k, live, h, goTo }: Props) {
   );
 }
 
-/* the count: a large chapter number that rolls to the next, its name, and a mark for each chapter */
-function Count({ items, k, live, h, goTo }: Props) {
-  const N = items.length;
-  const D = 120; // the digit's height
-  const top = h / 2 - 110;
-  const digit: CSSProperties = { height: D, lineHeight: `${D}px` };
+/* the list: every name, small and quiet; the list slides so the one in focus is on the line */
+function List({ items, k, live, h, focus, goTo }: Props) {
+  const GAP = 48;
   return (
-    <div className="absolute inset-0">
-      {/* a mark per chapter, to jump between them */}
+    <div
+      className="absolute inset-0 overflow-hidden"
+      style={edges(focus, h, 150)}
+    >
       <ol
-        className="absolute flex flex-col"
-        style={{ left: 0, top: top + 8, gap: 4 }}
+        className="absolute left-0 w-full"
+        style={{
+          top: focus,
+          transform: `translateY(${-k * GAP}px)`,
+          transition: `transform 1s ${EASE}`,
+        }}
       >
         {items.map((c, j) => {
-          const now = j === k;
-          const done = j < k;
+          const d = Math.abs(j - k);
+          const now = d === 0;
           return (
-            <li key={c.station} className="group relative">
+            <li
+              key={c.station}
+              className="absolute left-0 w-full"
+              style={{ top: j * GAP }}
+            >
               <button
                 type="button"
                 onClick={() => goTo(j)}
                 aria-current={now && live ? "step" : undefined}
                 aria-label={label(c)}
-                className="flex h-[14px] w-[48px] items-center"
+                className="absolute left-0 h-11 w-[250px] -translate-y-1/2 text-left"
+                style={{
+                  opacity: [1, 0.75, 0.5, 0.32, 0.2][d] ?? 0.14,
+                  transition: "opacity .8s ease",
+                }}
               >
+                <span className="absolute left-0 top-1/2">
+                  <Badge d={c.icon} on={now} size={38} />
+                </span>
                 <span
-                  className="block h-[4px] rounded-full"
+                  className="absolute left-0 top-1/2 origin-left whitespace-nowrap text-[28px] font-bold leading-none"
                   style={{
-                    width: now ? 44 : 22,
-                    background: now ? FIELD : done ? "#88BB41" : "#D6E2CF",
-                    transition: `all .7s ${SOFT}`,
+                    color: now ? INK : MUTED,
+                    transform: `translate(${now ? 52 : 0}px, -50%) scale(${now ? 1 : 0.62})`,
+                    transition: `transform .8s ${SOFT}, color .6s ease`,
                   }}
-                />
+                >
+                  {c.short}
+                </span>
               </button>
-              <span className="pointer-events-none absolute left-[52px] top-[-3px] whitespace-nowrap rounded-md bg-ink px-2 py-0.5 text-[12px] font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
-                {c.short}
-              </span>
             </li>
           );
         })}
       </ol>
-      {/* the number, rolling */}
-      <div
-        className="absolute flex items-start"
-        style={{ left: 64, top }}
-        aria-hidden
-      >
-        <div className="overflow-hidden" style={{ height: D }}>
-          <div
-            style={{
-              transform: `translateY(${-k * D}px)`,
-              transition: `transform 1s ${EASE}`,
-            }}
-          >
-            {items.map((c, j) => (
-              <div
-                key={c.station}
-                className="text-[112px] font-bold tabular-nums tracking-tight text-field"
-                style={digit}
-              >
-                {j + 1}
-              </div>
-            ))}
-          </div>
-        </div>
-        <span className="ml-1.5 mt-[26px] text-[22px] font-bold text-[#A7BBAF]">
-          /{N}
-        </span>
-      </div>
-      {/* its name */}
-      <div
-        className="absolute"
-        style={{ left: 64, top: top + D + 6, width: 170, height: 60 }}
-      >
-        {items.map((c, j) => (
-          <div
+    </div>
+  );
+}
+
+/* the ticker: the chapter before, the one in focus and the one after, rolling up as it moves on */
+function Ticker({ items, k, live, focus, goTo }: Props) {
+  const STEP = 62;
+  return (
+    <div className="absolute inset-0">
+      {items.map((c, j) => {
+        const d = j - k;
+        const now = d === 0;
+        const seen = Math.abs(d) <= 1;
+        return (
+          <button
             key={c.station}
-            className="absolute left-0 top-0"
+            type="button"
+            onClick={() => goTo(j)}
+            aria-current={now && live ? "step" : undefined}
+            aria-label={label(c)}
+            tabIndex={seen ? 0 : -1}
+            className="absolute left-0 h-12 w-[250px] text-left"
             style={{
-              opacity: j === k ? 1 : 0,
-              transform: `translateY(${j === k ? 0 : j < k ? -10 : 10}px)`,
-              transition: `opacity .5s ease ${j === k ? ".25s" : "0s"}, transform .8s ${SOFT}`,
+              top: focus - 24,
+              transform: `translateY(${Math.max(-2, Math.min(2, d)) * STEP}px)`,
+              opacity: now ? 1 : seen ? 0.5 : 0,
+              pointerEvents: seen ? "auto" : "none",
+              transition: `transform .9s ${EASE}, opacity .7s ease`,
             }}
           >
-            <div className="whitespace-nowrap text-[24px] font-bold leading-tight text-ink">
+            <span className="absolute left-0 top-1/2">
+              <Badge d={c.icon} on={now} />
+            </span>
+            <span
+              className="absolute left-0 top-1/2 origin-left whitespace-nowrap text-[30px] font-bold leading-none"
+              style={{
+                color: now ? INK : MUTED,
+                transform: `translate(${now ? 58 : 0}px, -50%) scale(${now ? 1 : 0.56})`,
+                transition: `transform .9s ${SOFT}, color .6s ease`,
+              }}
+            >
               {c.short}
-            </div>
-            <div className="mt-0.5 whitespace-nowrap text-[14px] font-semibold text-[#6F877D]">
-              {c.app}
-            </div>
-          </div>
-        ))}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* the track: a hairline with a tick per chapter, sliding so the one in focus is on the line;
+   only that one is named, the others name themselves on hover */
+function Track({ items, k, live, h, focus, goTo }: Props) {
+  const GAP = 56;
+  const N = items.length;
+  const X = 7; // the line
+  return (
+    <div
+      className="absolute inset-0 overflow-hidden"
+      style={edges(focus, h, 150)}
+    >
+      <div
+        className="absolute left-0 w-full"
+        style={{
+          top: focus,
+          transform: `translateY(${-k * GAP}px)`,
+          transition: `transform 1s ${EASE}`,
+        }}
+      >
+        <div
+          className="absolute w-[2px]"
+          style={{
+            left: X - 1,
+            top: 0,
+            height: (N - 1) * GAP,
+            background: LINE,
+          }}
+        />
+        <div
+          className="absolute w-[2px]"
+          style={{
+            left: X - 1,
+            top: 0,
+            height: k * GAP,
+            background: FIELD,
+            transition: `height 1s ${EASE}`,
+          }}
+        />
+        <ol>
+          {items.map((c, j) => {
+            const now = j === k;
+            const done = j < k;
+            return (
+              <li
+                key={c.station}
+                className="group absolute left-0"
+                style={{ top: j * GAP }}
+              >
+                <button
+                  type="button"
+                  onClick={() => goTo(j)}
+                  aria-current={now && live ? "step" : undefined}
+                  aria-label={label(c)}
+                  className="absolute left-0 top-[-20px] flex h-10 items-center text-left"
+                >
+                  <span className="flex w-[14px] flex-none justify-center">
+                    <span
+                      className="block rounded-full"
+                      style={{
+                        width: now ? 14 : 8,
+                        height: now ? 14 : 8,
+                        background: now ? LIME : done ? FIELD : "#FFFFFF",
+                        border: `2px solid ${now || done ? FIELD : "#CBD9C3"}`,
+                        transition: `all .6s ${SOFT}`,
+                      }}
+                    />
+                  </span>
+                  <span
+                    className={`ml-4 whitespace-nowrap font-bold leading-none ${now ? "" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"}`}
+                    style={{
+                      fontSize: now ? 30 : 15,
+                      color: now ? INK : MUTED,
+                      transition: "opacity .4s ease, color .6s ease",
+                    }}
+                  >
+                    {c.short}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </div>
   );
 }
 
-/* the pipe and the drum together: the pipe runs round the drum through every stop, and the drum
-   turns a notch with each chapter, so the stop in focus comes round to face the reader */
-function PipeDrum({ items, k, live, h, goTo }: Props) {
-  const ANG = 26; // degrees between stops round the drum
-  const R = 260; // the drum's radius
-  const X = 20; // the pipe's centre
-  const W = 10; // the pipe's width
-  const chord = 2 * R * Math.sin(((ANG / 2) * Math.PI) / 180) + 2;
-  const inset = R * Math.cos(((ANG / 2) * Math.PI) / 180);
-  const fadeMask =
-    "linear-gradient(180deg, transparent 4%, #000 24%, #000 76%, transparent 96%)";
-  const seen = (d: number) => Math.max(0, Math.min(1, 1 - (d - 0.5) * 0.34));
+/* the numbers: one for each chapter, small and quiet; the one in focus opens into its name */
+function Numbers({ items, k, live, h, focus, goTo }: Props) {
+  const GAP = 44;
   return (
     <div
-      className="absolute inset-0"
-      style={{
-        perspective: 1000,
-        perspectiveOrigin: `30% ${h / 2}px`,
-        WebkitMaskImage: fadeMask,
-        maskImage: fadeMask,
-      }}
+      className="absolute inset-0 overflow-hidden"
+      style={edges(focus, h, 150)}
     >
-      <div
+      <ol
         className="absolute left-0 w-full"
         style={{
-          top: h / 2,
-          height: 0,
-          transformStyle: "preserve-3d",
-          transform: `translateZ(${-R}px) rotateX(${k * ANG}deg)`,
-          transition: `transform 1.3s ${EASE}`,
+          top: focus,
+          transform: `translateY(${-k * GAP}px)`,
+          transition: `transform 1s ${EASE}`,
         }}
       >
-        {/* the pipe, one length between each pair of stops, laid round the drum */}
-        {items.slice(0, -1).map((c, j) => {
-          const done = j < k;
-          return (
-            <div
-              key={`pipe-${c.station}`}
-              aria-hidden
-              className="absolute overflow-hidden rounded-full"
-              style={{
-                left: X - W / 2,
-                top: -chord / 2,
-                width: W,
-                height: chord,
-                transform: `rotateX(${-(j + 0.5) * ANG}deg) translateZ(${inset}px)`,
-                backfaceVisibility: "hidden",
-                background: done
-                  ? "linear-gradient(90deg, #6FA834, #9BCB52 50%, #5E9A2A)"
-                  : "linear-gradient(90deg, #E4ECDD, #F7FAF3 45%, #DCE6D3)",
-                boxShadow: done ? "none" : "inset 0 0 0 1px #D6E2CF",
-                opacity: seen(Math.abs(j + 0.5 - k)),
-                transition: "opacity .9s ease",
-              }}
-            >
-              {done && <div className="cn-streak absolute inset-0" />}
-            </div>
-          );
-        })}
-        {/* the stops, each with its name and app */}
         {items.map((c, j) => {
           const d = Math.abs(j - k);
           const now = d === 0;
-          const done = j < k;
           return (
-            <button
+            <li
               key={c.station}
-              type="button"
-              onClick={() => goTo(j)}
-              aria-current={now && live ? "step" : undefined}
-              aria-label={label(c)}
-              tabIndex={d > 2 ? -1 : 0}
-              className="absolute left-0 flex h-[56px] items-center text-left"
-              style={{
-                top: -28,
-                transform: `rotateX(${-j * ANG}deg) translateZ(${R}px)`,
-                backfaceVisibility: "hidden",
-                opacity: seen(d),
-                transition: "opacity .9s ease",
-              }}
+              className="absolute left-0 w-full"
+              style={{ top: j * GAP }}
             >
-              <span className="flex w-10 flex-none justify-center">
-                <span
-                  className="block rounded-full"
-                  style={{
-                    width: now ? 24 : 15,
-                    height: now ? 24 : 15,
-                    background: now ? LIME : done ? "#88BB41" : "#FFFFFF",
-                    border: `2px solid ${now || done ? FIELD : "#CBD9C3"}`,
-                    boxShadow: now
-                      ? "0 0 0 7px rgba(221,255,128,0.5)"
-                      : "0 2px 4px rgba(2,43,54,0.12)",
-                    transition: `all .7s ${SOFT}`,
-                  }}
-                />
-              </span>
-              <span
-                className="ml-1.5 block origin-left whitespace-nowrap rounded-xl border bg-white px-3.5 py-2"
+              <button
+                type="button"
+                onClick={() => goTo(j)}
+                aria-current={now && live ? "step" : undefined}
+                aria-label={label(c)}
+                className="absolute left-0 flex h-11 -translate-y-1/2 items-center gap-4 text-left"
                 style={{
-                  borderColor: now ? "#A8D86A" : "#E1E9DA",
-                  boxShadow: now
-                    ? "0 0 0 4px rgba(221,255,128,0.5), 0 14px 28px -16px rgba(3,143,47,0.55)"
-                    : "0 6px 14px -12px rgba(2,43,54,0.35)",
-                  transform: `scale(${now ? 1.16 : 1})`,
-                  transition: `all .7s ${SOFT}`,
+                  opacity: now ? 1 : ([1, 0.7, 0.45, 0.3][d] ?? 0.2),
+                  transition: "opacity .8s ease",
                 }}
               >
                 <span
-                  className="block text-[16px] font-bold leading-tight"
-                  style={{ color: now ? "#03702A" : "#2F6B3A" }}
+                  className="w-[30px] font-bold tabular-nums leading-none"
+                  style={{
+                    fontSize: now ? 18 : 15,
+                    color: now ? FIELD : MUTED,
+                    transition: "color .6s ease",
+                  }}
+                >
+                  {String(j + 1).padStart(2, "0")}
+                </span>
+                <span
+                  className="whitespace-nowrap text-[30px] font-bold leading-none text-ink"
+                  style={{
+                    opacity: now ? 1 : 0,
+                    transform: `translateX(${now ? 0 : -10}px)`,
+                    transition: `opacity .6s ease ${now ? ".25s" : "0s"}, transform .8s ${SOFT}`,
+                  }}
                 >
                   {c.short}
                 </span>
-                <span className="block text-[12px] font-semibold text-[#6F877D]">
-                  {c.app}
-                </span>
-              </span>
-            </button>
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ol>
     </div>
   );
 }

@@ -6,7 +6,7 @@
  * Glass pipes join them to the farmer: one long spine through the hub, with branches turning at
  * right angles to each station. Short streaks of light run along the pipes, fading behind them:
  * value travelling to the farmer in green, and from the farmer in amber. At the centre a ring of
- * services revolves round the farmer, and taka rises from him.
+ * services revolves round the farmer.
  *
  * The land, its pipes and their light live in one plane that a single transform turns; the stations
  * stay upright, are placed each frame from the same angle, and are drawn back to front. Pointing at
@@ -58,10 +58,10 @@ const off = (x: number, y: number): Pt[] =>
       ];
 const SPOTS: { id: string; x: number; y: number }[] = [
   { id: 'finance', x: 372, y: 0 }, // the season starts at one end of the spine
-  { id: 'inputs', x: 129, y: -292 },
-  { id: 'advice', x: 282, y: -204 },
-  { id: 'insurance', x: -196, y: -258 },
-  { id: 'market', x: 200, y: 251 },
+  { id: 'inputs', x: 282, y: -204 },
+  { id: 'advice', x: 129, y: -292 },
+  { id: 'market', x: -196, y: -258 },
+  { id: 'insurance', x: 200, y: 251 },
   { id: 'center', x: -130, y: 278 },
   { id: 'paid', x: -282, y: 217 },
   { id: 'next', x: -372, y: 0 }, // and ends at the other
@@ -94,6 +94,15 @@ const ROUTES = SPOTS.map((sp) => {
   // each pipe is drawn the way its value travels: to the farmer, or out from the farmer
   const { d, len } = pipe(s.flow === 'in' ? [...route].reverse() : route);
   return { ...sp, s, route, d, len, r: Math.hypot(sp.x, sp.y), a: (Math.atan2(sp.y, sp.x) * 180) / Math.PI };
+});
+
+// where a branch leaves the spine it curves away on both sides, like a fitting: each route already
+// curves on the side towards the farmer, so add the matching curve on the side away from him
+const JOINTS = ROUTES.filter((t) => t.y !== 0).map((t) => {
+  const r = Math.min(ELBOW, Math.abs(t.y) / 2);
+  const sx = Math.sign(t.x);
+  const sy = Math.sign(t.y);
+  return { id: t.id, d: `M ${t.x + sx * r} 0 Q ${t.x} 0 ${t.x} ${sy * r}` };
 });
 
 /* ---------- streaks of light ---------- */
@@ -181,13 +190,6 @@ function FarmerBadge() {
   );
 }
 
-// taka rising from the farmer: each coin climbs and fades over three seconds, a second apart
-const coinAt = (k: number, time: number) => {
-  const u = (((time / 3 + k / 3) % 1) + 1) % 1;
-  const o = u < 0.2 ? u / 0.2 : u < 0.7 ? 1 : (1 - u) / 0.3;
-  return { transform: `translate(0 ${r1(-30 - 62 * u)})`, opacity: r1(o * 100) / 100 };
-};
-
 // the ring's segments in light, fresh greens: each top over a slightly deeper side
 const LIGHT: [string, string][] = [
   ['#C9E8A6', '#AED68A'],
@@ -224,18 +226,8 @@ function Hub({ on }: { on: boolean }) {
           </g>
         </g>
       ))}
-      {/* the farmer at the centre, taka rising from him */}
+      {/* the farmer at the centre */}
       <g transform={`translate(0 ${-HUB_TOP - 54})`}>
-        {[0, 1, 2].map((k) => (
-          <g key={k} data-coin={k} {...coinAt(k, 0)}>
-            <g transform={`translate(${[-17, 15, -2][k]} 0)`}>
-              <circle r="9.5" fill="#F7D46A" stroke="#E2AE36" strokeWidth="1.3" />
-              <text y="4.3" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#9A6B0C">
-                ৳
-              </text>
-            </g>
-          </g>
-        ))}
         <FarmerBadge />
       </g>
     </g>
@@ -458,7 +450,7 @@ export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function Service
     place(theta.current);
   });
 
-  // one frame loop moves it all: the turning land, the streaks, the hub's ring and the rising taka
+  // one frame loop moves it all: the turning land, the streaks and the hub's ring
   useEffect(() => {
     let raf = 0;
     let last = performance.now();
@@ -470,7 +462,6 @@ export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function Service
         })
       : [];
     const spins = el ? [...el.querySelectorAll<SVGGElement>('[data-spin]')] : [];
-    const coins = el ? [...el.querySelectorAll<SVGGElement>('[data-coin]')] : [];
     const ripples = el ? [...el.querySelectorAll<SVGEllipseElement>('[data-ripple]')] : [];
     const loop = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -483,11 +474,6 @@ export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function Service
         for (const g of spins) g.setAttribute('transform', turn);
         ripples.forEach((g, k) => {
           const c = rippleAt(k, time);
-          g.setAttribute('transform', c.transform);
-          g.setAttribute('opacity', String(c.opacity));
-        });
-        coins.forEach((g, k) => {
-          const c = coinAt(k, time);
           g.setAttribute('transform', c.transform);
           g.setAttribute('opacity', String(c.opacity));
         });
@@ -556,7 +542,6 @@ export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function Service
   const activeId = active ?? hot ?? stations[tour].id;
   const hovered = hot && hot !== 'hub' && !dive ? ROUTES.find((t) => t.id === hot) : undefined;
   const tipPos = hovered ? tipAt(hovered, theta.current) : null;
-  const hubText = pct(0, HB + 4);
   const byId = Object.fromEntries(ROUTES.map((t) => [t.id, t]));
 
   return (
@@ -593,17 +578,20 @@ export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function Service
               {ROUTES.map((t) => (
                 <path key={t.id} d={t.d} />
               ))}
+              {JOINTS.map((j) => (
+                <path key={j.id} d={j.d} />
+              ))}
             </g>
 
             <g fill="none" strokeLinejoin="round" strokeLinecap="round">
-              {ROUTES.map((t) => (
-                <path key={t.id} d={t.d} stroke="rgba(2,43,54,0.07)" strokeWidth="21" />
+              {[...ROUTES, ...JOINTS].map((t, i) => (
+                <path key={i} d={t.d} stroke="rgba(2,43,54,0.07)" strokeWidth="21" />
               ))}
-              {ROUTES.map((t) => (
-                <path key={t.id} d={t.d} stroke="#A9BEA3" strokeWidth="15" />
+              {[...ROUTES, ...JOINTS].map((t, i) => (
+                <path key={i} d={t.d} stroke="#A9BEA3" strokeWidth="15" />
               ))}
-              {ROUTES.map((t) => (
-                <path key={t.id} d={t.d} stroke="#F2F7EF" strokeWidth="12" />
+              {[...ROUTES, ...JOINTS].map((t, i) => (
+                <path key={i} d={t.d} stroke="#F2F7EF" strokeWidth="12" />
               ))}
               {ROUTES.map((t, i) => {
                 const color = t.s.flow === 'in' ? IN : OUT;
@@ -682,14 +670,6 @@ export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function Service
             );
           })}
         </svg>
-
-        {/* a line under the wheel, on the farmer's yard (on phones the words sit just below the scene) */}
-        {!compact && (
-          <div className="pointer-events-none absolute -translate-x-1/2 text-center" style={{ left: `${hubText.left}%`, top: `${hubText.top}%` }}>
-            <p className="whitespace-nowrap text-[clamp(0.66rem,0.8vw,0.8rem)] font-bold leading-tight text-ink [text-shadow:0_0_6px_#F3EFE0,0_0_3px_#F3EFE0]">The farmer, at the centre</p>
-            <p className="whitespace-nowrap text-[clamp(0.58rem,0.66vw,0.68rem)] font-semibold leading-tight text-field [text-shadow:0_0_6px_#F3EFE0]">Every service connects to them</p>
-          </div>
-        )}
 
         {/* on hover, what the service does, under its station */}
         {hovered && tipPos && (
