@@ -345,9 +345,11 @@ type Props = {
   focusAngle?: number;
   /** called when a station is opened; return true to handle it instead of zooming into its phone */
   onStation?: (id: string) => boolean | void;
+  /** while held, let the land go on turning slowly once it has turned to the active station */
+  drift?: boolean;
 };
 
-export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function ServiceFlow({ onPick, dark = false, compact = false, hold = false, active, focusAngle, onStation }, ref) {
+export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function ServiceFlow({ onPick, dark = false, compact = false, hold = false, active, focusAngle, onStation, drift = false }, ref) {
   const box = compact ? VBC : VB;
   // rounded, so the server's markup and the browser's agree on where each label sits
   const pct = useCallback((sx: number, sy: number) => ({ left: Math.round(((sx - box.x) / box.w) * 1e5) / 1e3, top: Math.round(((sy - box.y) / box.h) * 1e5) / 1e3 }), [box]);
@@ -401,14 +403,14 @@ export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function Service
   // the land keeps turning unless someone is pointing at a station, one is open, or it is off screen
   useEffect(() => {
     hotRef.current = hot;
-    live.current = seen && !dive && !(hot && hot !== 'hub') && !still.current && !hold;
-    if (hold) pace.current = 0;
+    live.current = seen && !dive && !(hot && hot !== 'hub') && !still.current && (!hold || drift);
+    if (hold && !drift) pace.current = 0;
     flowing.current = seen && !dive && !still.current;
     const s = svg.current;
     if (!s) return;
     if (flowing.current) s.unpauseAnimations();
     else s.pauseAnimations();
-  }, [seen, dive, hot, hold]);
+  }, [seen, dive, hot, hold, drift]);
 
   // place the land and the stations for an angle
   const place = useCallback(
@@ -493,9 +495,11 @@ export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function Service
         theta.current = tw.from + (tw.to - tw.from) * e;
         place(theta.current);
         if (u >= 1) turn.current = null;
+        // a turn to a station starts the land from rest, so any drift after it eases in
+        pace.current = 0;
       }
       // ease in and out of a stop, so pointing at a station brings it gently to rest
-      pace.current += ((live.current ? 1 : 0) - pace.current) * Math.min(1, dt * 2.5);
+      if (!turn.current) pace.current += ((live.current ? 1 : 0) - pace.current) * Math.min(1, dt * 2.5);
       if (pace.current > 0.002) {
         theta.current = (theta.current + dt * TURN * pace.current) % 360;
         place(theta.current);

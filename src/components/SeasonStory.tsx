@@ -202,7 +202,7 @@ export function SeasonStory() {
   const [step, setStep] = useState(-1);
   const [pan, setPan] = useState<{ x: number; y: number } | null>(null);
   // the chapter points' style, chosen with ?nav= in the address while the styles are compared
-  const [navStyle, setNavStyle] = useState<NavStyle>("column");
+  const [navStyle, setNavStyle] = useState<NavStyle>("pipedrum");
   useEffect(() => {
     const v = new URLSearchParams(window.location.search).get(
       "nav",
@@ -275,6 +275,40 @@ export function SeasonStory() {
       y: L.spot.y - L.map.y - L.zoom * h * p.y,
     });
   }, [story, ch.station, L]);
+
+  // a second after the land has settled on this chapter's station it goes on turning, slowly, round
+  // that station: the map keeps panning so the station stays on the spot while the rest swings past
+  const [driftFor, setDriftFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!story) return;
+    const id = window.setTimeout(() => setDriftFor(ch.station), 1500 + 1000);
+    return () => window.clearTimeout(id);
+  }, [story, ch.station]);
+  const drifting = story && driftFor === ch.station;
+  const mover = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = mover.current;
+    if (!drifting || !el) return;
+    const w = L.map.w;
+    const h = w * L.map.ratio;
+    let raf = 0;
+    el.style.transition = "none";
+    const follow = () => {
+      const p = flow.current?.where(ch.station, false);
+      if (p) {
+        const x = L.spot.x - L.map.x - L.zoom * w * p.x;
+        const y = L.spot.y - L.map.y - L.zoom * h * p.y;
+        el.style.transform = `translate(${x}px, ${y}px) scale(${L.zoom})`;
+      }
+      raf = requestAnimationFrame(follow);
+    };
+    raf = requestAnimationFrame(follow);
+    return () => {
+      cancelAnimationFrame(raf);
+      // hand the map back to the eased move to the next station
+      el.style.transition = `transform 1.5s ${EASE}`;
+    };
+  }, [drifting, ch.station, L]);
 
   const goTo = useCallback((j: number) => {
     const el = section.current;
@@ -360,6 +394,7 @@ export function SeasonStory() {
             }
           >
             <div
+              ref={mover}
               className="absolute origin-top-left"
               style={{
                 left: L.map.x + M,
@@ -380,6 +415,7 @@ export function SeasonStory() {
                 active={story ? ch.station : undefined}
                 focusAngle={L.facing}
                 onStation={onStation}
+                drift={drifting}
               />
             </div>
           </div>
@@ -590,18 +626,30 @@ export function SeasonStory() {
               <button
                 type="button"
                 onClick={() => goTo(step - 1)}
-                className="rounded-full border border-[#CFDCC9] bg-white px-5 py-3 text-[15px] font-bold text-ink hover:border-field"
+                aria-label={
+                  step > 0
+                    ? `Back to chapter ${CHAPTERS[step - 1]?.word}: ${CHAPTERS[step - 1]?.title}`
+                    : "Back to the start"
+                }
+                title={
+                  step > 0 ? CHAPTERS[step - 1]?.short : "Back to the start"
+                }
+                className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[#CFDCC9] bg-white text-ink transition-colors hover:border-field hover:text-field"
               >
-                Back
+                <Chevron dir="back" />
               </button>
               <button
                 type="button"
                 onClick={() => goTo(step + 1)}
-                className="rounded-full bg-field px-[22px] py-3 text-[15px] font-bold text-white hover:bg-[#027a28]"
+                aria-label={
+                  step >= N - 1
+                    ? "Continue past the story"
+                    : `Next, chapter ${CHAPTERS[step + 1]?.word}: ${CHAPTERS[step + 1]?.title}`
+                }
+                title={step >= N - 1 ? "Continue" : CHAPTERS[step + 1]?.short}
+                className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-field text-white shadow-[0_12px_26px_-14px_rgba(3,143,47,0.8)] transition-colors hover:bg-[#027a28]"
               >
-                {step >= N - 1
-                  ? "Continue"
-                  : `Next: ${CHAPTERS[step + 1]?.short}`}
+                <Chevron dir="next" />
               </button>
             </div>
           )}
@@ -686,5 +734,24 @@ export function SeasonStory() {
         </div>
       </div>
     </section>
+  );
+}
+
+/* the back and next arrows */
+function Chevron({ dir }: { dir: "back" | "next" }) {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d={dir === "back" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
+    </svg>
   );
 }

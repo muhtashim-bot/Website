@@ -8,18 +8,22 @@
  *  pipe    a pipe like the map's, filling down to the current station, with name-and-app pills
  *  drum    the chapter names on a drum that turns as the reader scrolls, like the map
  *  count   a large rolling chapter number, its name, and seven short marks to jump between
+ *  pipedrum the pipe wound round the drum: the stops and their name-and-app pills turn with it,
+ *           the pipe filled up to the stop that faces the reader
  *
  * Each style fills a box the full height of the stage; the parent places and fades it.
  */
 import type { CSSProperties } from "react";
 
-export type NavStyle = "column" | "rail" | "pipe" | "drum" | "count";
+export type NavStyle =
+  "column" | "rail" | "pipe" | "drum" | "count" | "pipedrum";
 export const NAV_STYLES: NavStyle[] = [
   "column",
   "rail",
   "pipe",
   "drum",
   "count",
+  "pipedrum",
 ];
 
 export type NavItem = {
@@ -73,6 +77,7 @@ export function ChapterNav(props: Props) {
   if (variant === "pipe") return <Pipe {...props} />;
   if (variant === "drum") return <Drum {...props} />;
   if (variant === "count") return <Count {...props} />;
+  if (variant === "pipedrum") return <PipeDrum {...props} />;
   return <Column {...props} />;
 }
 
@@ -550,6 +555,131 @@ function Count({ items, k, live, h, goTo }: Props) {
             </div>
           </div>
         ))}
+      </div>
+    </div>
+  );
+}
+
+/* the pipe and the drum together: the pipe runs round the drum through every stop, and the drum
+   turns a notch with each chapter, so the stop in focus comes round to face the reader */
+function PipeDrum({ items, k, live, h, goTo }: Props) {
+  const ANG = 26; // degrees between stops round the drum
+  const R = 260; // the drum's radius
+  const X = 20; // the pipe's centre
+  const W = 10; // the pipe's width
+  const chord = 2 * R * Math.sin(((ANG / 2) * Math.PI) / 180) + 2;
+  const inset = R * Math.cos(((ANG / 2) * Math.PI) / 180);
+  const fadeMask =
+    "linear-gradient(180deg, transparent 4%, #000 24%, #000 76%, transparent 96%)";
+  const seen = (d: number) => Math.max(0, Math.min(1, 1 - (d - 0.5) * 0.34));
+  return (
+    <div
+      className="absolute inset-0"
+      style={{
+        perspective: 1000,
+        perspectiveOrigin: `30% ${h / 2}px`,
+        WebkitMaskImage: fadeMask,
+        maskImage: fadeMask,
+      }}
+    >
+      <div
+        className="absolute left-0 w-full"
+        style={{
+          top: h / 2,
+          height: 0,
+          transformStyle: "preserve-3d",
+          transform: `translateZ(${-R}px) rotateX(${k * ANG}deg)`,
+          transition: `transform 1.3s ${EASE}`,
+        }}
+      >
+        {/* the pipe, one length between each pair of stops, laid round the drum */}
+        {items.slice(0, -1).map((c, j) => {
+          const done = j < k;
+          return (
+            <div
+              key={`pipe-${c.station}`}
+              aria-hidden
+              className="absolute overflow-hidden rounded-full"
+              style={{
+                left: X - W / 2,
+                top: -chord / 2,
+                width: W,
+                height: chord,
+                transform: `rotateX(${-(j + 0.5) * ANG}deg) translateZ(${inset}px)`,
+                backfaceVisibility: "hidden",
+                background: done
+                  ? "linear-gradient(90deg, #6FA834, #9BCB52 50%, #5E9A2A)"
+                  : "linear-gradient(90deg, #E4ECDD, #F7FAF3 45%, #DCE6D3)",
+                boxShadow: done ? "none" : "inset 0 0 0 1px #D6E2CF",
+                opacity: seen(Math.abs(j + 0.5 - k)),
+                transition: "opacity .9s ease",
+              }}
+            >
+              {done && <div className="cn-streak absolute inset-0" />}
+            </div>
+          );
+        })}
+        {/* the stops, each with its name and app */}
+        {items.map((c, j) => {
+          const d = Math.abs(j - k);
+          const now = d === 0;
+          const done = j < k;
+          return (
+            <button
+              key={c.station}
+              type="button"
+              onClick={() => goTo(j)}
+              aria-current={now && live ? "step" : undefined}
+              aria-label={label(c)}
+              tabIndex={d > 2 ? -1 : 0}
+              className="absolute left-0 flex h-[56px] items-center text-left"
+              style={{
+                top: -28,
+                transform: `rotateX(${-j * ANG}deg) translateZ(${R}px)`,
+                backfaceVisibility: "hidden",
+                opacity: seen(d),
+                transition: "opacity .9s ease",
+              }}
+            >
+              <span className="flex w-10 flex-none justify-center">
+                <span
+                  className="block rounded-full"
+                  style={{
+                    width: now ? 24 : 15,
+                    height: now ? 24 : 15,
+                    background: now ? LIME : done ? "#88BB41" : "#FFFFFF",
+                    border: `2px solid ${now || done ? FIELD : "#CBD9C3"}`,
+                    boxShadow: now
+                      ? "0 0 0 7px rgba(221,255,128,0.5)"
+                      : "0 2px 4px rgba(2,43,54,0.12)",
+                    transition: `all .7s ${SOFT}`,
+                  }}
+                />
+              </span>
+              <span
+                className="ml-1.5 block origin-left whitespace-nowrap rounded-xl border bg-white px-3.5 py-2"
+                style={{
+                  borderColor: now ? "#A8D86A" : "#E1E9DA",
+                  boxShadow: now
+                    ? "0 0 0 4px rgba(221,255,128,0.5), 0 14px 28px -16px rgba(3,143,47,0.55)"
+                    : "0 6px 14px -12px rgba(2,43,54,0.35)",
+                  transform: `scale(${now ? 1.16 : 1})`,
+                  transition: `all .7s ${SOFT}`,
+                }}
+              >
+                <span
+                  className="block text-[16px] font-bold leading-tight"
+                  style={{ color: now ? "#03702A" : "#2F6B3A" }}
+                >
+                  {c.short}
+                </span>
+                <span className="block text-[12px] font-semibold text-[#6F877D]">
+                  {c.app}
+                </span>
+              </span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
