@@ -3,13 +3,13 @@
 /*
  * The "story" version's opening: one season told as a story, scroll by scroll.
  *
- * It opens on the turning map of iFarmer's services beside what iFarmer does, with one button.
- * Scrolling (or the button) moves into the story. The map grows, slips into the background across
- * the middle and right, and revolves so each chapter's station turns to face the reader at a fixed
- * spot below the words, where it shows in full colour while the rest of the map fades back. On the
- * left the chapters sit in a column that slides so the current one is always in focus, the others
- * fading away above and below; beside it, the chapter told in words, and at the lower right an
- * album print of the moment with the phone and its app on its side.
+ * It opens on the turning map of iFarmer's services, large and a little to the left, beside what
+ * iFarmer does, with one button. Scrolling (or the button) moves into the story. The map grows,
+ * slips into the background and revolves so each chapter's station turns to face the reader at a
+ * fixed spot below the words, where it shows in full colour while the rest of the map fades far
+ * back. The chapter points run down the far left (in one of a few styles, see ChapterNav); beside
+ * them the chapter told in words, and beside the words an album print of the moment with the
+ * phone and its app on its side.
  *
  * The stage is designed at a fixed size (1440 x 816 on wide screens, 390 x 760 on phones) and
  * scaled to fit the screen, so the composition holds; every change between chapters is a CSS
@@ -24,6 +24,7 @@ import {
 } from "react";
 import { ServiceFlow, type ServiceFlowHandle } from "./ServiceFlow";
 import { Phone } from "./PhoneScreens";
+import { ChapterNav, NAV_STYLES, type NavStyle } from "./ChapterNav";
 
 type Chapter = {
   station: string;
@@ -36,6 +37,7 @@ type Chapter = {
   photo: string;
   alt: string;
   screen: string;
+  app: string;
   icon: string;
 };
 
@@ -52,6 +54,7 @@ const CHAPTERS: Chapter[] = [
     photo: "center-farmers",
     alt: "Farmers apply at an iFarmer desk with a field officer",
     screen: "folon-apply",
+    app: "Folon",
     icon: "M6 3h9l3 3v15H6z M9 9h6 M9 13h6 M9 17h3",
   },
   {
@@ -66,6 +69,7 @@ const CHAPTERS: Chapter[] = [
     photo: "krishop-retailer",
     alt: "A KriShop retailer serves a farmer at the counter",
     screen: "farmer-card",
+    app: "KriShop, Farmer Card",
     icon: "M12 21v-9 M12 12c0-4 3-7 8-7 0 5-3 7-8 7z M12 14c0-3-2-6-7-6 0 4 2 6 7 6z",
   },
   {
@@ -80,6 +84,7 @@ const CHAPTERS: Chapter[] = [
     photo: "advisory-field",
     alt: "An iFarmer agronomist checks a rice crop with a farmer",
     screen: "folonai-ask",
+    app: "Folon-AI",
     icon: "M4 5h16v11H10l-5 4v-4H4z M8 9h8 M8 12h5",
   },
   {
@@ -94,6 +99,7 @@ const CHAPTERS: Chapter[] = [
     photo: "farmer-phone",
     alt: "A farmer on his phone beside his rice field",
     screen: "folon-advice",
+    app: "Folon alerts",
     icon: "M7 15a4 4 0 0 1 .6-8 5.5 5.5 0 0 1 10.4 1.6A3.3 3.3 0 0 1 17.5 15z M9 18l-1 2.5 M13 18l-1 2.5 M17 18l-1 2.5",
   },
   {
@@ -108,6 +114,7 @@ const CHAPTERS: Chapter[] = [
     photo: "harvest-market",
     alt: "A trader sits among a heap of freshly picked gourds",
     screen: "supplier-share",
+    app: "Supplier Connect",
     icon: "M3 10h18l-2 9H5z M8 10l3-6 M16 10l-3-6 M9 14v2 M15 14v2",
   },
   {
@@ -122,6 +129,7 @@ const CHAPTERS: Chapter[] = [
     photo: "harvest-crates",
     alt: "Crates of harvest lined up for dispatch",
     screen: "folon-paid",
+    app: "Folon",
     icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M8 12.5l2.8 2.8L16.5 9",
   },
   {
@@ -136,6 +144,7 @@ const CHAPTERS: Chapter[] = [
     photo: "farmer-meeting",
     alt: "Farmers meet in a field with iFarmer staff",
     screen: "sofol-profile",
+    app: "Sofol",
     icon: "M3 19h18 M6.5 19a5.5 5.5 0 0 1 11 0 M12 8V5 M5 12l-2-1.5 M19 12l2-1.5 M7.5 8.5 6 6.5 M16.5 8.5 18 6.5",
   },
 ];
@@ -144,19 +153,21 @@ const CHAPTERS: Chapter[] = [
 const WIDE = {
   w: 1440,
   h: 816,
-  map: { x: 40, y: 52, w: 900, ratio: 726 / 1064 },
-  zoom: 1.35,
+  // the opening map, large and a little to the left; in the story it grows by zoom
+  map: { x: -20, y: 30, w: 1040, ratio: 726 / 1064 },
+  zoom: 1.17,
   // the spot every chapter's station turns to, and the patch of full colour round it
-  spot: { x: 660, y: 640, rx: 290, ry: 190 },
+  spot: { x: 560, y: 650, rx: 290, ry: 190 },
   // behind the words and the photo the map all but disappears, from..to is where it comes back to its faded colour
-  edge: { dir: 180, from: 380, to: 560 },
+  edge: { dir: 180, from: 400, to: 580 },
   facing: 125,
-  intro: { x: 990, y: 112, w: 390 },
-  text: { x: 360, y: 104, w: 380 },
-  buttons: { x: 360, y: 404 },
+  intro: { x: 1040, y: 112, w: 370 },
+  nav: { x: 36, w: 220 },
+  text: { x: 290, y: 104, w: 380 },
+  buttons: { x: 290, y: 404 },
   // the photo beside the words, the phone at its side
-  card: { x: 800, y: 112, w: 360, photo: 276, cap: 56 },
-  phone: { x: 1110, y: 164, w: 230 },
+  card: { x: 712, y: 92, w: 430, photo: 330, cap: 58 },
+  phone: { x: 1096, y: 150, w: 252 },
 };
 const NARROW = {
   w: 390,
@@ -164,6 +175,7 @@ const NARROW = {
   map: { x: 10, y: 6, w: 370, ratio: 724 / 1012 },
   zoom: 1.5,
   spot: { x: 195, y: 676, rx: 160, ry: 100 },
+  nav: null,
   edge: { dir: 180, from: 560, to: 650 },
   facing: 125,
   intro: { x: 20, y: 286, w: 350 },
@@ -179,9 +191,6 @@ const STEP = 0.85;
 const N = CHAPTERS.length;
 const EASE = "cubic-bezier(.45,0,.2,1)";
 const SOFT = "cubic-bezier(.2,.7,.2,1)";
-// the chapter column: one row every GAP, the current one held at the middle
-const GAP = 92;
-const rowY = (j: number) => 40 + j * GAP;
 
 export function SeasonStory() {
   const section = useRef<HTMLElement>(null);
@@ -192,6 +201,14 @@ export function SeasonStory() {
   );
   const [step, setStep] = useState(-1);
   const [pan, setPan] = useState<{ x: number; y: number } | null>(null);
+  // the chapter points' style, chosen with ?nav= in the address while the styles are compared
+  const [navStyle, setNavStyle] = useState<NavStyle>("column");
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get(
+      "nav",
+    ) as NavStyle | null;
+    if (v && NAV_STYLES.includes(v)) setNavStyle(v);
+  }, []);
   const L = narrow ? NARROW : WIDE;
   const story = step >= 0;
   const k = Math.max(0, step);
@@ -498,129 +515,26 @@ export function SeasonStory() {
               </ol>
             </nav>
           ) : (
-            /* wide screens: the chapters in a column, the current one held in focus in the middle */
+            /* wide screens: the chapter points down the left, in the chosen style */
             <nav
               aria-label="The season, chapter by chapter"
-              className="absolute overflow-hidden"
+              className="absolute"
               style={{
-                left: 110,
+                left: L.nav!.x,
                 top: 0,
-                width: 236,
+                width: L.nav!.w,
                 height: L.h,
-                WebkitMaskImage:
-                  "linear-gradient(180deg, transparent 0%, #000 30%, #000 70%, transparent 100%)",
-                maskImage:
-                  "linear-gradient(180deg, transparent 0%, #000 30%, #000 70%, transparent 100%)",
                 ...fade(story, 0.3),
               }}
             >
-              <div
-                className="absolute left-0 top-0 w-full"
-                style={{
-                  transform: `translateY(${L.h / 2 - rowY(k)}px)`,
-                  transition: `transform 1s ${EASE}`,
-                }}
-              >
-                <div
-                  className="absolute w-[2px] bg-[#E2EADB]"
-                  style={{
-                    left: 15,
-                    top: rowY(0),
-                    height: rowY(N - 1) - rowY(0),
-                  }}
-                />
-                <div
-                  className="absolute w-[2px] bg-field"
-                  style={{
-                    left: 15,
-                    top: rowY(0),
-                    height: rowY(k) - rowY(0),
-                    transition: `height 1s ${EASE}`,
-                  }}
-                />
-                <ol>
-                  {CHAPTERS.map((c, j) => {
-                    const now = j === k;
-                    const done = j < k;
-                    const d = Math.abs(j - k);
-                    return (
-                      <li key={c.station}>
-                        <button
-                          type="button"
-                          onClick={() => goTo(j)}
-                          aria-current={now && story ? "step" : undefined}
-                          aria-label={`Chapter ${c.word}: ${c.title}`}
-                          className="absolute left-0 flex h-16 w-full items-center gap-4 text-left"
-                          style={{
-                            top: rowY(j) - 32,
-                            opacity:
-                              d === 0
-                                ? 1
-                                : d === 1
-                                  ? 0.6
-                                  : d === 2
-                                    ? 0.34
-                                    : 0.14,
-                            transition: "opacity .8s ease",
-                          }}
-                        >
-                          <span className="flex w-8 flex-none justify-center">
-                            <span
-                              className="block rounded-full border-2"
-                              style={{
-                                width: now ? 22 : 12,
-                                height: now ? 22 : 12,
-                                background: now
-                                  ? "#DDFF80"
-                                  : done
-                                    ? "#038F2F"
-                                    : "#FFFFFF",
-                                borderColor:
-                                  now || done ? "#038F2F" : "#C9D8C2",
-                                boxShadow: now
-                                  ? "0 0 0 8px rgba(221,255,128,0.45)"
-                                  : "none",
-                                transition:
-                                  "width .6s ease, height .6s ease, background .6s ease, border-color .6s ease, box-shadow .6s ease",
-                              }}
-                            />
-                          </span>
-                          <span
-                            className="block origin-left"
-                            style={{
-                              transform: `scale(${now ? 1 : 0.7})`,
-                              transition: `transform .8s ${SOFT}`,
-                            }}
-                          >
-                            <span
-                              className="block text-[24px] font-bold leading-tight"
-                              style={{
-                                color: now
-                                  ? "#022B36"
-                                  : done
-                                    ? "#38574D"
-                                    : "#6F877D",
-                                transition: "color .6s ease",
-                              }}
-                            >
-                              {c.short}
-                            </span>
-                            <span
-                              className="mt-0.5 block text-[14px] font-semibold text-[#6F877D]"
-                              style={{
-                                opacity: now ? 1 : 0,
-                                transition: "opacity .6s ease",
-                              }}
-                            >
-                              {c.stage}
-                            </span>
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </div>
+              <ChapterNav
+                variant={navStyle}
+                items={CHAPTERS}
+                k={k}
+                live={story}
+                h={L.h}
+                goTo={goTo}
+              />
             </nav>
           )}
 

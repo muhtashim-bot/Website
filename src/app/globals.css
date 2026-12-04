@@ -562,3 +562,29 @@ html.flow-diving [data-flow-hide] {
     transition: none;
   }
 }
+
+/* the season story's pipe of chapter points: a slow streak running down what has flowed so far */
+.cn-streak {
+  background-image: linear-gradient(
+    180deg,
+    transparent 0 38%,
+    rgba(240, 255, 200, 0.95) 50%,
+    transparent 62% 100%
+  );
+  background-size: 100% 120px;
+  background-repeat: repeat-y;
+  animation: cn-flow 3.2s linear infinite;
+}
+@keyframes cn-flow {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 120px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cn-streak {
+    animation: none;
+  }
+}
