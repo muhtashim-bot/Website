@@ -204,7 +204,7 @@ export function SeasonStory() {
   const [step, setStep] = useState(-1);
   const [pan, setPan] = useState<{ x: number; y: number } | null>(null);
   // the chapter points' style, chosen with ?nav= in the address while the styles are compared
-  const [navStyle, setNavStyle] = useState<NavStyle>("drum");
+  const [navStyle, setNavStyle] = useState<NavStyle>("bar");
   useEffect(() => {
     const v = new URLSearchParams(window.location.search).get(
       "nav",

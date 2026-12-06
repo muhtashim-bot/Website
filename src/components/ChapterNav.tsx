@@ -18,6 +18,9 @@
  *  solo     only the chapter in focus, sliding up as the next arrives, over a bar of seven parts
  *  ruler    a ruler of ticks sliding past a fixed pointer, a chapter at every long tick
  *  outline  the names in large outlined type; the one in focus filled in
+ *  bar      the journey bar from the first story, stood upright: all seven stops on a line, each
+ *           with its icon, name and stage, the line filling green as the season goes; it sits on
+ *           a soft fade at the left edge, and its first stop is on the title's line
  *
  * Each style fills a box the full height of the stage; the parent places and fades it.
  */
@@ -34,7 +37,8 @@ export type NavStyle =
   | "ring"
   | "solo"
   | "ruler"
-  | "outline";
+  | "outline"
+  | "bar";
 export const NAV_STYLES: NavStyle[] = [
   "drum",
   "list",
@@ -47,6 +51,7 @@ export const NAV_STYLES: NavStyle[] = [
   "solo",
   "ruler",
   "outline",
+  "bar",
 ];
 
 export type NavItem = {
@@ -145,6 +150,7 @@ export function ChapterNav(props: Props) {
   if (variant === "solo") return <Solo {...props} />;
   if (variant === "ruler") return <Ruler {...props} />;
   if (variant === "outline") return <Outline {...props} />;
+  if (variant === "bar") return <Bar {...props} />;
   return <Drum {...props} />;
 }
 
@@ -881,6 +887,112 @@ function Outline({ items, k, live, h, focus, goTo }: Props) {
                 }}
               >
                 {c.short}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+/* the bar: the first story's journey bar stood upright on the left, every stop in view */
+function Bar({ items, k, live, h, focus, goTo }: Props) {
+  const N = items.length;
+  const D = 44; // a stop's disc
+  const X = 30; // the line's centre
+  const GAP = Math.min(92, (h - 120 - focus) / (N - 1));
+  const y = (j: number) => focus + j * GAP;
+  return (
+    <div className="absolute inset-0">
+      {/* a soft fade at the left edge, so the bar reads clearly over the map */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute"
+        style={{
+          left: -260,
+          top: 0,
+          width: 560,
+          height: h,
+          background:
+            "linear-gradient(90deg, rgba(255,253,245,0.96) 0%, rgba(255,253,245,0.9) 52%, rgba(255,253,245,0) 100%)",
+        }}
+      />
+      <div
+        className="absolute w-[3px] rounded"
+        style={{
+          left: X - 1.5,
+          top: y(0),
+          height: y(N - 1) - y(0),
+          background: LINE,
+        }}
+      />
+      <div
+        className="absolute w-[3px] rounded"
+        style={{
+          left: X - 1.5,
+          top: y(0),
+          height: y(k) - y(0),
+          background: FIELD,
+          transition: `height 1.2s ${EASE}`,
+        }}
+      />
+      <ol>
+        {items.map((c, j) => {
+          const now = j === k;
+          const done = j < k;
+          return (
+            <li
+              key={c.station}
+              className="absolute left-0"
+              style={{ top: y(j) - D / 2 }}
+            >
+              <button
+                type="button"
+                onClick={() => goTo(j)}
+                aria-current={now && live ? "step" : undefined}
+                aria-label={label(c)}
+                className="flex items-center text-left"
+                style={{ height: D }}
+              >
+                <span
+                  className="flex flex-none justify-center"
+                  style={{ width: X * 2 }}
+                >
+                  <span
+                    className="flex items-center justify-center rounded-full border-2"
+                    style={{
+                      width: D,
+                      height: D,
+                      background: now ? LIME : done ? FIELD : "#FFFFFF",
+                      borderColor: now || done ? FIELD : "#D6E2CF",
+                      color: now ? "#03702A" : done ? "#FFFFFF" : "#8FA79A",
+                      boxShadow: now
+                        ? "0 0 0 7px rgba(221,255,128,0.45)"
+                        : "none",
+                      transform: `scale(${now ? 1 : 0.82})`,
+                      transition:
+                        "background .6s ease, border-color .6s ease, color .6s ease, box-shadow .6s ease, transform .6s ease",
+                    }}
+                  >
+                    <Icon d={c.icon} size={20} />
+                  </span>
+                </span>
+                <span className="ml-2 block whitespace-nowrap">
+                  <span
+                    className="block font-bold leading-tight"
+                    style={{
+                      fontSize: now ? 19 : 15,
+                      color: now ? INK : done ? "#38574D" : "#6F877D",
+                      transition: "color .6s ease, font-size .5s ease",
+                    }}
+                  >
+                    {c.short}
+                  </span>
+                  <span className="mt-0.5 block text-[12.5px] font-semibold text-[#6F877D]">
+                    {c.stage}
+                  </span>
+                </span>
               </button>
             </li>
           );
