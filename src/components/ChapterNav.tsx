@@ -11,18 +11,42 @@
  *  ticker   only the one before, the one in focus and the one after, rolling up like a counter
  *  track    a hairline with a tick for each chapter; only the one in focus is named
  *  numbers  a column of chapter numbers; the one in focus opens out into its name
+ *  stack    the chapters as a deck of cards: the one in focus on top, the ones before and after
+ *           peeking out above and below it
+ *  marker   a quiet list; the one in focus is swept with a lime highlighter
+ *  ring     a ring round the chapter's icon that fills as the season goes, with its name beside
+ *  solo     only the chapter in focus, sliding up as the next arrives, over a bar of seven parts
+ *  ruler    a ruler of ticks sliding past a fixed pointer, a chapter at every long tick
+ *  outline  the names in large outlined type; the one in focus filled in
  *
  * Each style fills a box the full height of the stage; the parent places and fades it.
  */
 import type { CSSProperties } from "react";
 
-export type NavStyle = "drum" | "list" | "ticker" | "track" | "numbers";
+export type NavStyle =
+  | "drum"
+  | "list"
+  | "ticker"
+  | "track"
+  | "numbers"
+  | "stack"
+  | "marker"
+  | "ring"
+  | "solo"
+  | "ruler"
+  | "outline";
 export const NAV_STYLES: NavStyle[] = [
   "drum",
   "list",
   "ticker",
   "track",
   "numbers",
+  "stack",
+  "marker",
+  "ring",
+  "solo",
+  "ruler",
+  "outline",
 ];
 
 export type NavItem = {
@@ -115,6 +139,12 @@ export function ChapterNav(props: Props) {
   if (variant === "ticker") return <Ticker {...props} />;
   if (variant === "track") return <Track {...props} />;
   if (variant === "numbers") return <Numbers {...props} />;
+  if (variant === "stack") return <Stack {...props} />;
+  if (variant === "marker") return <Marker {...props} />;
+  if (variant === "ring") return <Ring {...props} />;
+  if (variant === "solo") return <Solo {...props} />;
+  if (variant === "ruler") return <Ruler {...props} />;
+  if (variant === "outline") return <Outline {...props} />;
   return <Drum {...props} />;
 }
 
@@ -429,6 +459,428 @@ function Numbers({ items, k, live, h, focus, goTo }: Props) {
                 >
                   {c.short}
                 </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+/* the stack: a deck of cards; the chapter in focus on top, the ones either side tucked under it */
+function Stack({ items, k, live, focus, goTo }: Props) {
+  const PEEK = 13;
+  return (
+    <div className="absolute inset-0">
+      {items.map((c, j) => {
+        const d = j - k;
+        const a = Math.abs(d);
+        const now = a === 0;
+        const seen = a <= 2;
+        return (
+          <button
+            key={c.station}
+            type="button"
+            onClick={() => goTo(j)}
+            aria-current={now && live ? "step" : undefined}
+            aria-label={label(c)}
+            tabIndex={a <= 1 ? 0 : -1}
+            className="absolute left-0 flex h-[60px] w-[236px] items-center gap-3.5 rounded-2xl border bg-white px-3 text-left"
+            style={{
+              top: focus - 30,
+              zIndex: 10 - a,
+              borderColor: now ? "#CFE6B0" : "#E3EADC",
+              boxShadow: now
+                ? "0 16px 30px -20px rgba(2,43,54,0.45)"
+                : "0 6px 14px -12px rgba(2,43,54,0.3)",
+              transform: `translateY(${Math.max(-3, Math.min(3, d)) * PEEK}px) scale(${1 - Math.min(a, 3) * 0.07})`,
+              opacity: seen ? 1 : 0,
+              pointerEvents: a <= 1 ? "auto" : "none",
+              transition: `transform .8s ${EASE}, opacity .6s ease, box-shadow .6s ease`,
+            }}
+          >
+            <span
+              className="flex h-9 w-9 flex-none items-center justify-center rounded-full"
+              style={{
+                background: LIME,
+                color: "#03702A",
+                opacity: now ? 1 : 0,
+                transition: "opacity .4s ease",
+              }}
+            >
+              <Icon d={c.icon} size={18} />
+            </span>
+            <span
+              className="whitespace-nowrap text-[24px] font-bold leading-none text-ink"
+              style={{
+                opacity: now ? 1 : 0,
+                transition: `opacity .4s ease ${now ? ".25s" : "0s"}`,
+              }}
+            >
+              {c.short}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* the marker: a quiet list that slides; the chapter in focus is swept with a lime highlighter */
+function Marker({ items, k, live, h, focus, goTo }: Props) {
+  const GAP = 46;
+  return (
+    <div
+      className="absolute inset-0 overflow-hidden"
+      style={edges(focus, h, 150)}
+    >
+      <ol
+        className="absolute left-0 w-full"
+        style={{
+          top: focus,
+          transform: `translateY(${-k * GAP}px)`,
+          transition: `transform 1s ${EASE}`,
+        }}
+      >
+        {items.map((c, j) => {
+          const d = Math.abs(j - k);
+          const now = d === 0;
+          return (
+            <li
+              key={c.station}
+              className="absolute left-0 w-full"
+              style={{ top: j * GAP }}
+            >
+              <button
+                type="button"
+                onClick={() => goTo(j)}
+                aria-current={now && live ? "step" : undefined}
+                aria-label={label(c)}
+                className="absolute left-2 -translate-y-1/2 text-left"
+                style={{
+                  opacity: now ? 1 : ([1, 0.7, 0.45, 0.3][d] ?? 0.2),
+                  transition: "opacity .8s ease",
+                }}
+              >
+                <span
+                  aria-hidden
+                  className="absolute -inset-x-2 inset-y-0.5 origin-left rounded-md"
+                  style={{
+                    background: LIME,
+                    transform: `scaleX(${now ? 1 : 0})`,
+                    transition: `transform .6s ${SOFT} ${now ? ".35s" : "0s"}`,
+                  }}
+                />
+                <span
+                  className="relative block whitespace-nowrap text-[26px] font-bold leading-[44px]"
+                  style={{
+                    color: now ? INK : MUTED,
+                    transition: "color .6s ease",
+                  }}
+                >
+                  {c.short}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+/* the ring: round the chapter's icon a ring fills as the season goes; the name sits beside it,
+   and seven small dots under the name jump between chapters */
+function Ring({ items, k, live, focus, goTo }: Props) {
+  const N = items.length;
+  const S = 58;
+  const r = 26;
+  const C = 2 * Math.PI * r;
+  return (
+    <div className="absolute inset-0">
+      <div
+        className="absolute left-0"
+        style={{ top: focus - S / 2, width: S, height: S }}
+        aria-hidden
+      >
+        <svg
+          width={S}
+          height={S}
+          viewBox={`0 0 ${S} ${S}`}
+          className="absolute inset-0 -rotate-90"
+        >
+          <circle
+            cx={S / 2}
+            cy={S / 2}
+            r={r}
+            fill="none"
+            stroke={LINE}
+            strokeWidth="3"
+          />
+          <circle
+            cx={S / 2}
+            cy={S / 2}
+            r={r}
+            fill="none"
+            stroke={FIELD}
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray={C}
+            strokeDashoffset={C * (1 - (k + 1) / N)}
+            style={{ transition: `stroke-dashoffset 1s ${EASE}` }}
+          />
+        </svg>
+        {items.map((c, j) => (
+          <span
+            key={c.station}
+            className="absolute inset-[9px] flex items-center justify-center rounded-full"
+            style={{
+              background: LIME,
+              color: "#03702A",
+              opacity: j === k ? 1 : 0,
+              transition: "opacity .5s ease",
+            }}
+          >
+            <Icon d={c.icon} size={19} />
+          </span>
+        ))}
+      </div>
+      <div
+        className="absolute"
+        style={{ left: S + 16, top: focus - 22, width: 190, height: 44 }}
+      >
+        {items.map((c, j) => (
+          <span
+            key={c.station}
+            className="absolute left-0 top-0 flex h-11 items-center whitespace-nowrap text-[30px] font-bold leading-none text-ink"
+            style={{
+              opacity: j === k ? 1 : 0,
+              transform: `translateY(${j === k ? 0 : j < k ? -12 : 12}px)`,
+              transition: `opacity .5s ease ${j === k ? ".25s" : "0s"}, transform .8s ${SOFT}`,
+            }}
+          >
+            {c.short}
+          </span>
+        ))}
+      </div>
+      <ol
+        className="absolute flex gap-1"
+        style={{ left: S + 10, top: focus + 26 }}
+      >
+        {items.map((c, j) => (
+          <li key={c.station}>
+            <button
+              type="button"
+              onClick={() => goTo(j)}
+              aria-current={j === k && live ? "step" : undefined}
+              aria-label={label(c)}
+              title={c.short}
+              className="flex h-5 w-5 items-center justify-center"
+            >
+              <span
+                className="block rounded-full"
+                style={{
+                  width: j === k ? 8 : 6,
+                  height: j === k ? 8 : 6,
+                  background: j <= k ? FIELD : "#D6E2CF",
+                  transition: "all .5s ease",
+                }}
+              />
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/* the solo: only the chapter in focus, sliding up and away as the next comes in from below,
+   over a bar of seven parts that fills as the season goes */
+function Solo({ items, k, live, focus, goTo }: Props) {
+  return (
+    <div className="absolute inset-0">
+      <div
+        className="absolute left-0 w-[250px] overflow-hidden"
+        style={{ top: focus - 30, height: 60 }}
+      >
+        {items.map((c, j) => {
+          const d = j - k;
+          return (
+            <div
+              key={c.station}
+              aria-hidden={d !== 0}
+              className="absolute left-0 top-0 flex h-[60px] items-center gap-3.5"
+              style={{
+                transform: `translateY(${d === 0 ? 0 : d < 0 ? -60 : 60}px)`,
+                opacity: d === 0 ? 1 : 0,
+                transition: `transform .8s ${EASE}, opacity .6s ease`,
+              }}
+            >
+              <span
+                className="flex h-11 w-11 flex-none items-center justify-center rounded-full"
+                style={{ background: LIME, color: "#03702A" }}
+              >
+                <Icon d={c.icon} size={21} />
+              </span>
+              <span className="whitespace-nowrap text-[30px] font-bold leading-none text-ink">
+                {c.short}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <ol className="absolute flex gap-1" style={{ left: 0, top: focus + 36 }}>
+        {items.map((c, j) => (
+          <li key={c.station}>
+            <button
+              type="button"
+              onClick={() => goTo(j)}
+              aria-current={j === k && live ? "step" : undefined}
+              aria-label={label(c)}
+              title={c.short}
+              className="flex h-4 w-[28px] items-center"
+            >
+              <span
+                className="block h-[4px] w-full rounded-full"
+                style={{
+                  background: j < k ? FIELD : j === k ? "#9BDD2E" : "#DDE6D6",
+                  transition: "background .6s ease",
+                }}
+              />
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/* the ruler: ticks slide past a fixed pointer, a chapter at every long tick; the chapter at the
+   pointer is named large, the others small beside their ticks */
+function Ruler({ items, k, live, h, focus, goTo }: Props) {
+  const N = items.length;
+  const GAP = 72; // between chapters
+  const SUB = 8; // short ticks per chapter
+  const ticks = [];
+  for (let i = -SUB * 2; i <= (N - 1) * SUB + SUB * 2; i++) ticks.push(i);
+  return (
+    <div className="absolute inset-0">
+      <div
+        className="absolute inset-0 overflow-hidden"
+        style={edges(focus, h, 150)}
+      >
+        <div
+          className="absolute left-0 w-full"
+          style={{
+            top: focus,
+            transform: `translateY(${-k * GAP}px)`,
+            transition: `transform 1.1s ${EASE}`,
+          }}
+        >
+          {ticks.map((i) => {
+            const major = i % SUB === 0 && i >= 0 && i / SUB < N;
+            return (
+              <span
+                key={i}
+                aria-hidden
+                className="absolute left-0 block"
+                style={{
+                  top: (i * GAP) / SUB - (major ? 1 : 0.5),
+                  width: major ? 18 : 8,
+                  height: major ? 2 : 1,
+                  background: major ? "#9FB3A6" : "#D6E2CF",
+                }}
+              />
+            );
+          })}
+          {items.map((c, j) => (
+            <button
+              key={c.station}
+              type="button"
+              onClick={() => goTo(j)}
+              aria-current={j === k && live ? "step" : undefined}
+              aria-label={label(c)}
+              className="absolute left-[30px] flex h-8 -translate-y-1/2 items-center whitespace-nowrap text-[14px] font-semibold"
+              style={{
+                top: j * GAP,
+                color: MUTED,
+                opacity: j === k ? 0 : 1,
+                transition: "opacity .5s ease",
+              }}
+            >
+              {c.short}
+            </button>
+          ))}
+        </div>
+      </div>
+      {/* the pointer, and the chapter at it */}
+      <span
+        aria-hidden
+        className="absolute left-0 block h-[3px] w-[24px] rounded-full"
+        style={{ top: focus - 1.5, background: FIELD }}
+      />
+      <div
+        aria-hidden
+        className="absolute"
+        style={{ left: 30, top: focus - 22, height: 44, width: 220 }}
+      >
+        {items.map((c, j) => (
+          <span
+            key={c.station}
+            className="absolute left-0 top-0 flex h-11 items-center whitespace-nowrap text-[30px] font-bold leading-none text-ink"
+            style={{
+              opacity: j === k ? 1 : 0,
+              transition: `opacity .5s ease ${j === k ? ".45s" : "0s"}`,
+            }}
+          >
+            {c.short}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* the outline: every name in large outlined type, sliding; the one in focus filled in */
+function Outline({ items, k, live, h, focus, goTo }: Props) {
+  const GAP = 50;
+  return (
+    <div
+      className="absolute inset-0 overflow-hidden"
+      style={edges(focus, h, 150)}
+    >
+      <ol
+        className="absolute left-0 w-full"
+        style={{
+          top: focus,
+          transform: `translateY(${-k * GAP}px)`,
+          transition: `transform 1s ${EASE}`,
+        }}
+      >
+        {items.map((c, j) => {
+          const d = Math.abs(j - k);
+          const now = d === 0;
+          return (
+            <li
+              key={c.station}
+              className="absolute left-0 w-full"
+              style={{ top: j * GAP }}
+            >
+              <button
+                type="button"
+                onClick={() => goTo(j)}
+                aria-current={now && live ? "step" : undefined}
+                aria-label={label(c)}
+                className="absolute left-0 -translate-y-1/2 whitespace-nowrap text-left text-[32px] font-bold leading-[48px]"
+                style={{
+                  color: now ? INK : "transparent",
+                  WebkitTextStroke: now ? "0px transparent" : "1px #9FB3A6",
+                  opacity: now ? 1 : ([1, 0.8, 0.55, 0.35][d] ?? 0.25),
+                  transition: "color .6s ease, opacity .8s ease",
+                }}
+              >
+                {c.short}
               </button>
             </li>
           );

@@ -8,7 +8,7 @@
  * slips into the background and revolves so each chapter's station turns to face the reader at a
  * fixed spot below the words, where it shows in full colour while the rest of the map fades far
  * back. The chapter points run down the far left (in one of a few styles, see ChapterNav); beside
- * them the chapter told in words, and beside the words a photo of the moment with the
+ * them the chapter told in words, and beside the words an album print of the moment with the
  * phone and its app on its side.
  *
  * The stage is designed at a fixed size (1440 x 816 on wide screens, 390 x 760 on phones) and
@@ -657,19 +657,32 @@ export function SeasonStory() {
             </div>
           )}
 
-          {/* the photo of the moment, with a line under it */}
+          {/* an album print of the moment, another tucked behind it */}
+          <div
+            aria-hidden
+            className="absolute rounded-md bg-white shadow-[0_18px_40px_-26px_rgba(2,43,54,0.45)]"
+            style={{
+              left: L.card.x + 12,
+              top: L.card.y + 10,
+              width: L.card.w,
+              height: L.card.photo + L.card.cap + 12,
+              transform: "rotate(3.2deg)",
+              ...fade(story, 0.35),
+            }}
+          />
           <figure
-            className="absolute m-0"
+            className="absolute m-0 rounded-md bg-white shadow-[0_28px_50px_-28px_rgba(2,43,54,0.55)]"
             style={{
               left: L.card.x,
               top: L.card.y,
               width: L.card.w,
+              padding: narrow ? "8px 8px 0" : "12px 12px 0",
               ...fade(story, 0.35),
-              transform: `translateY(${story ? 0 : 60}px)`,
+              transform: `rotate(-2deg) translateY(${story ? 0 : 60}px)`,
             }}
           >
             <div
-              className={`relative overflow-hidden bg-[#DCE8D2] ${narrow ? "rounded-xl" : "rounded-[20px]"}`}
+              className="relative overflow-hidden rounded-[3px] bg-[#DCE8D2]"
               style={{ height: L.card.photo }}
             >
               {CHAPTERS.map((c, j) => (
@@ -682,7 +695,7 @@ export function SeasonStory() {
                   className="absolute inset-0 h-full w-full object-cover"
                   style={{
                     opacity: j === step ? 1 : 0,
-                    transform: `scale(${j === step ? 1.03 : 1.1})`,
+                    transform: `scale(${j === step ? 1.04 : 1.12})`,
                     transition: `opacity 1s ease, transform 2.4s ${SOFT}`,
                   }}
                 />
@@ -692,7 +705,7 @@ export function SeasonStory() {
               {CHAPTERS.map((c, j) => (
                 <span
                   key={c.station}
-                  className={`absolute left-0 right-0 font-medium text-[#6F877D] ${narrow ? "top-[8px] text-[12.5px] leading-tight" : "top-[14px] text-[14px]"}`}
+                  className={`absolute inset-x-2 text-center font-semibold text-[#3B4F47] ${narrow ? "top-[12px] text-[12.5px] leading-tight" : "top-[16px] text-[15px]"}`}
                   style={{
                     opacity: j === step ? 1 : 0,
                     transition: swap(
