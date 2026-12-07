@@ -41,8 +41,8 @@ export default function Investors() {
             <ul className="divide-y divide-ink/10 border-y border-ink/10">
               {milestones.map((m) => (
                 <li key={m.href} className="flex gap-6 py-4">
-                  <time dateTime={m.date} className="w-20 shrink-0 font-semibold text-field">{fmt(m.date)}</time>
-                  <a href={m.href} target="_blank" rel="noopener" className="font-semibold hover:text-field">{m.title}</a>
+                  <time dateTime={m.date} className="w-20 shrink-0 font-semibold text-field-700">{fmt(m.date)}</time>
+                  <a href={m.href} target="_blank" rel="noopener" className="font-semibold hover:text-field-700">{m.title}</a>
                 </li>
               ))}
             </ul>
@@ -54,7 +54,7 @@ export default function Investors() {
                 <li key={r.href}>
                   <a href={r.href} target="_blank" rel="noopener" className="flex justify-between gap-4 rounded-2xl bg-mint p-5 font-semibold hover:ring-2 hover:ring-field">
                     {r.title}
-                    <span className="text-field">PDF</span>
+                    <span className="text-field-700">PDF</span>
                   </a>
                 </li>
               ))}

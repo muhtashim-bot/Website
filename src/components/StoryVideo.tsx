@@ -206,19 +206,19 @@ function IntroStage({ onPick }: { onPick: (scene: string) => void }) {
         <div className="lower-third">
           <ServiceWheel onPick={onPick}>
             <span className="text-[clamp(1.1rem,1.6vw,1.6rem)] font-bold leading-tight tracking-tight text-ink">The farmer</span>
-            <span className="mt-1.5 max-w-[12rem] text-[clamp(0.74rem,0.95vw,0.92rem)] font-bold leading-snug text-field">Every service, from financing to payout</span>
+            <span className="mt-1.5 max-w-[12rem] text-[clamp(0.74rem,0.95vw,0.92rem)] font-bold leading-snug text-field-700">Every service, from financing to payout</span>
           </ServiceWheel>
         </div>
       </div>
       <div className="w-[min(360px,25vw)]" style={{ opacity: 'calc(1 - var(--t) * 2.4)', transform: 'translateX(calc(var(--t) * -3vw))' }}>
         <div className="lower-third">
-          <p className="text-[0.95rem] font-bold text-field">What iFarmer does</p>
+          <p className="text-[0.95rem] font-bold text-field-700">What iFarmer does</p>
           <h1 className="mt-1 text-[clamp(1.8rem,2.7vw,2.7rem)] font-bold leading-[1.04] tracking-[-0.03em] text-ink">{intro.title}</h1>
           <p className="mt-4 text-[0.98rem] leading-relaxed text-ink-soft">{about}</p>
           <dl className="mt-5 grid grid-cols-3 gap-4">
             {(['registeredFarmers', 'financeFacilitated', 'produceSold'] as const).map((id) => (
               <div key={id}>
-                <dd className="whitespace-nowrap text-[clamp(1.1rem,1.5vw,1.45rem)] font-bold leading-none text-field">{metrics[id].value}</dd>
+                <dd className="whitespace-nowrap text-[clamp(1.1rem,1.5vw,1.45rem)] font-bold leading-none text-field-700">{metrics[id].value}</dd>
                 <dt className="mt-1 text-[0.78rem] leading-tight text-ink-soft">{metrics[id].label}</dt>
               </div>
             ))}
@@ -368,7 +368,7 @@ function StepsArc({ beatIdx, onPick }: { beatIdx: number; onPick: (scene: string
                   style={{ opacity, pointerEvents: opacity ? 'auto' : 'none' }}
                 >
                   <span className={`-ml-[7px] h-[14px] w-[14px] rounded-full border-[3px] ${d < 0 ? 'border-leaf bg-leaf' : 'border-ink/20 bg-[#FFFDF5]'}`} aria-hidden />
-                  <span className={`text-[0.98rem] font-bold group-hover:text-field ${d < 0 ? 'text-ink' : 'text-ink-soft'}`}>{s.service}</span>
+                  <span className={`text-[0.98rem] font-bold group-hover:text-field-700 ${d < 0 ? 'text-ink' : 'text-ink-soft'}`}>{s.service}</span>
                 </button>
               </div>
             </div>
@@ -382,7 +382,7 @@ function StepsArc({ beatIdx, onPick }: { beatIdx: number; onPick: (scene: string
       {/* the story for this step */}
       <div className="absolute w-[min(380px,27vw)] -translate-y-1/2" style={{ left: cx + R + 46, top: cy }}>
        <div key={scene.id} className="lower-third">
-        <p className="text-[0.95rem] font-bold text-field">{scene.service}</p>
+        <p className="text-[0.95rem] font-bold text-field-700">{scene.service}</p>
         <h2 className="mt-1 text-[clamp(1.7rem,2.5vw,2.4rem)] font-bold leading-[1.06] tracking-tight text-ink">{scene.title}</h2>
         <p className="mt-3 line-clamp-4 text-[1rem] leading-relaxed text-ink-soft">{scene.body}</p>
         <p key={b.id} className="thread-open mt-3 text-[0.95rem] text-ink-soft">
@@ -392,7 +392,7 @@ function StepsArc({ beatIdx, onPick }: { beatIdx: number; onPick: (scene: string
           <Channels items={scene.channels} />
         </div>
         {scene.more && (
-          <Link href={scene.more.href} className="mt-4 inline-block font-bold text-field underline decoration-2 underline-offset-4 hover:text-ink">
+          <Link href={scene.more.href} className="mt-4 inline-block font-bold text-field-700 underline decoration-2 underline-offset-4 hover:text-ink">
             {scene.more.label}
           </Link>
         )}

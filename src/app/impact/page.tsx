@@ -35,7 +35,7 @@ export default function Impact() {
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {sdgs.map((s) => (
             <li key={s.n} className="rounded-[1.5rem] bg-white p-6 ring-1 ring-ink/[0.07]">
-              <p className="text-sm font-semibold text-field">SDG {s.n}</p>
+              <p className="text-sm font-semibold text-field-700">SDG {s.n}</p>
               <h3 className="mt-1 text-lg font-bold">{s.title}</h3>
               <p className="mt-2 text-ink-soft">{s.body}</p>
             </li>
@@ -81,8 +81,8 @@ export default function Impact() {
           {reports.slice(0, 3).map((r) => (
             <li key={r.href}>
               <a href={r.href} target="_blank" rel="noopener" className="group block rounded-[1.5rem] bg-cream p-6 hover:ring-2 hover:ring-field">
-                <p className="text-sm font-semibold text-field">{r.kind}{r.year && `, ${r.year}`}</p>
-                <p className="mt-1 text-h3 group-hover:text-field">{r.title}</p>
+                <p className="text-sm font-semibold text-field-700">{r.kind}{r.year && `, ${r.year}`}</p>
+                <p className="mt-1 text-h3 group-hover:text-field-700">{r.title}</p>
                 <p className="mt-4 text-sm font-bold">Download PDF</p>
               </a>
             </li>

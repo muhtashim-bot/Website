@@ -27,7 +27,7 @@ export default function Apps() {
           {apps.map((a) => (
             <li key={a.slug} className="grid gap-4 py-8 md:grid-cols-[1fr_2fr_auto] md:items-center md:gap-10">
               <div>
-                <p className="text-sm font-semibold text-field">{forWho[a.slug]}</p>
+                <p className="text-sm font-semibold text-field-700">{forWho[a.slug]}</p>
                 <h2 className="text-h2">{a.name}</h2>
               </div>
               <p className="text-lg text-ink-soft">{a.intro}</p>

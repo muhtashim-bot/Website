@@ -17,12 +17,12 @@ export default function Reports() {
             <li key={r.href}>
               <a href={r.href} target="_blank" rel="noopener" className="group flex h-full items-start justify-between gap-6 rounded-[1.75rem] bg-white p-7 ring-1 ring-ink/[0.07] hover:ring-field">
                 <span>
-                  <span className="text-sm font-semibold text-field">{r.kind}</span>
-                  <span className="mt-1 block text-h3 group-hover:text-field">{r.title}</span>
+                  <span className="text-sm font-semibold text-field-700">{r.kind}</span>
+                  <span className="mt-1 block text-h3 group-hover:text-field-700">{r.title}</span>
                 </span>
                 <span className="flex shrink-0 flex-col items-end gap-2">
-                  {r.year && <span className="text-[1.8rem] font-bold leading-none text-leaf">{r.year}</span>}
-                  <span className="rounded-full bg-leaf-50 px-3 py-1 text-sm font-bold text-field">PDF</span>
+                  {r.year && <span className="text-[1.8rem] font-bold leading-none text-leaf-700">{r.year}</span>}
+                  <span className="rounded-full bg-leaf-50 px-3 py-1 text-sm font-bold text-field-700">PDF</span>
                 </span>
               </a>
             </li>

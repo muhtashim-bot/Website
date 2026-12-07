@@ -72,7 +72,7 @@ export function HeroFilm() {
       <button
         type="button"
         onClick={toggle}
-        className="absolute bottom-5 right-5 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/30 backdrop-blur hover:bg-white/25 md:bottom-8 md:right-8"
+        className="absolute bottom-5 right-5 flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink ring-1 ring-ink/10 hover:bg-lime md:bottom-8 md:right-8"
         aria-label={playing ? 'Pause background film' : 'Play background film'}
       >
         {playing ? (

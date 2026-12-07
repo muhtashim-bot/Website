@@ -26,13 +26,13 @@ export default function News() {
           <div>
             {years.map((y) => (
               <div key={y} className="mb-12">
-                <h2 className="mb-4 text-h3 text-field">{y}</h2>
+                <h2 className="mb-4 text-h3 text-field-700">{y}</h2>
                 <ul className="divide-y divide-ink/10 border-y border-ink/10">
                   {news.filter((n) => n.date.startsWith(y)).map((n) => (
                     <li key={n.href}>
                       <a href={n.href} target="_blank" rel="noopener" className="group grid gap-1 py-5 md:grid-cols-[10rem_1fr_10rem] md:gap-6">
                         <time dateTime={n.date} className="text-ink-mute">{fmt(n.date)}</time>
-                        <span className="text-lg font-bold group-hover:text-field">{n.title}</span>
+                        <span className="text-lg font-bold group-hover:text-field-700">{n.title}</span>
                         <span className="text-ink-mute md:text-right">{n.outlet}</span>
                       </a>
                     </li>

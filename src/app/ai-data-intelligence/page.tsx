@@ -27,9 +27,7 @@ export default function AIPage() {
   return (
     <>
       <section className="relative isolate overflow-hidden bg-[#01232C] text-white">
-        {/* a slow aurora under the land, then the land being read, then shade behind the words */}
-        <div aria-hidden className="ai-aurora-a absolute -right-[12%] -top-[30%] h-[110%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgba(221,255,128,0.2),rgba(221,255,128,0))]" />
-        <div aria-hidden className="ai-aurora-b absolute -bottom-[40%] left-[18%] h-[100%] w-[60%] rounded-full bg-[radial-gradient(closest-side,rgba(3,143,47,0.42),rgba(3,143,47,0))]" />
+        {/* the land being read, then shade behind the words */}
         <FieldIntelligence />
         <div
           aria-hidden
@@ -53,11 +51,11 @@ export default function AIPage() {
         <p className="absolute bottom-3 right-4 text-[0.72rem] font-semibold text-white/40 md:right-6">Illustration: farm plots read from satellite and field data</p>
       </section>
 
-      <nav aria-label="On this page" className="sticky top-[var(--header-h)] z-30 hidden border-b border-ink/[0.06] bg-[#FFFDF5]/90 backdrop-blur md:block">
+      <nav aria-label="On this page" className="sticky top-[var(--header-h)] z-30 hidden border-b border-ink/[0.06] bg-[#FFFDF5] md:block">
         <ul className="container flex gap-1 overflow-x-auto py-2.5">
           {anchors.map((a) => (
             <li key={a.id}>
-              <a href={`#${a.id}`} className="block whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-semibold text-ink-soft hover:bg-leaf-50 hover:text-field">
+              <a href={`#${a.id}`} className="block whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-semibold text-ink-soft hover:bg-leaf-50 hover:text-field-700">
                 {a.label}
               </a>
             </li>
@@ -70,13 +68,13 @@ export default function AIPage() {
         <ol className="grid gap-3 md:grid-cols-5">
           {aiFlow.map((s, i) => (
             <li key={s.id} className="relative">
-              <div className={`h-full rounded-[1.5rem] p-6 ${i === aiFlow.length - 1 ? 'bg-field text-white' : 'bg-mint'}`}>
-                <p className={`text-sm font-semibold ${i === aiFlow.length - 1 ? 'text-lime' : 'text-field'}`}>Step {i + 1}</p>
+              <div className={`h-full rounded-[1.5rem] p-6 ${i === aiFlow.length - 1 ? 'bg-field-700 text-white' : 'bg-mint'}`}>
+                <p className={`text-sm font-semibold ${i === aiFlow.length - 1 ? 'text-lime' : 'text-field-700'}`}>Step {i + 1}</p>
                 <h3 className={`mt-1 text-h3 ${i === aiFlow.length - 1 ? 'text-white' : ''}`}>{s.title}</h3>
                 <p className={`mt-2 text-[0.95rem] ${i === aiFlow.length - 1 ? 'text-white/85' : 'text-ink-soft'}`}>{s.body}</p>
               </div>
               {i < aiFlow.length - 1 && (
-                <span aria-hidden className="absolute -right-3 top-1/2 z-10 hidden h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-white text-field ring-1 ring-ink/10 md:flex">
+                <span aria-hidden className="absolute -right-3 top-1/2 z-10 hidden h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-white text-field-700 ring-1 ring-ink/10 md:flex">
                   ›
                 </span>
               )}
@@ -103,7 +101,7 @@ export default function AIPage() {
             <ol className="mt-5 space-y-3">
               {folonAI.steps.map((s, i) => (
                 <li key={s.title} className={`flex gap-4 rounded-2xl p-5 ${i === folonAI.steps.length - 1 ? 'bg-lime' : 'bg-mint'}`}>
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white font-bold text-field" aria-hidden>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white font-bold text-field-700" aria-hidden>
                     {i + 1}
                   </span>
                   <span>
@@ -151,7 +149,7 @@ export default function AIPage() {
               ))}
             </ul>
             <div className="mx-auto my-4 h-8 w-px bg-ink/25" aria-hidden />
-            <div className="rounded-2xl bg-field px-5 py-4 text-center font-bold text-white">Farmer profile → risk insight</div>
+            <div className="rounded-2xl bg-field-700 px-5 py-4 text-center font-bold text-white">Farmer profile → risk insight</div>
             <div className="mx-auto my-4 h-8 w-px bg-ink/25" aria-hidden />
             <div className="rounded-2xl bg-lime px-5 py-4 text-center font-bold">People decide: credit team or lending partner</div>
           </div>

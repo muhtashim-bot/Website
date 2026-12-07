@@ -23,9 +23,9 @@ export default function FAQ() {
         <div className="grid gap-12 lg:grid-cols-[1fr_2.4fr]">
           <nav aria-label="FAQ topics" className="lg:sticky lg:top-[calc(var(--header-h)+24px)] lg:self-start">
             <ul className="space-y-1">
-              <li><a href="#general" className="block rounded-xl px-3 py-2 font-semibold hover:bg-leaf-50 hover:text-field">General</a></li>
+              <li><a href="#general" className="block rounded-xl px-3 py-2 font-semibold hover:bg-leaf-50 hover:text-field-700">General</a></li>
               {groups.map((g) => (
-                <li key={g.slug}><a href={`#${g.slug}`} className="block rounded-xl px-3 py-2 font-semibold hover:bg-leaf-50 hover:text-field">{g.name}</a></li>
+                <li key={g.slug}><a href={`#${g.slug}`} className="block rounded-xl px-3 py-2 font-semibold hover:bg-leaf-50 hover:text-field-700">{g.name}</a></li>
               ))}
             </ul>
           </nav>
@@ -37,7 +37,7 @@ export default function FAQ() {
             {groups.map((g) => (
               <div key={g.slug} id={g.slug}>
                 <h2 className="mb-4 text-h3">
-                  <Link href={`/${g.slug}/`} className="hover:text-field">{g.name}</Link>
+                  <Link href={`/${g.slug}/`} className="hover:text-field-700">{g.name}</Link>
                 </h2>
                 <FAQList faqs={g.faqs!} />
               </div>

@@ -37,12 +37,12 @@
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[0.98rem] font-bold transition-colors duration-200;
   }
-  .btn-primary { @apply btn bg-field text-white hover:bg-field-700; }
+  .btn-primary { @apply btn bg-field-700 text-white hover:bg-field-900; }
   .btn-lime { @apply btn bg-lime text-ink hover:bg-leaf; }
-  .btn-ghost { @apply btn border-2 border-ink/15 text-ink hover:border-field hover:text-field; }
+  .btn-ghost { @apply btn border-2 border-ink/15 text-ink hover:border-field hover:text-field-700; }
   .btn-on-dark { @apply btn border-2 border-white/30 text-white hover:border-lime hover:text-lime; }
-  .link { @apply font-semibold text-field underline decoration-2 underline-offset-4 decoration-leaf/50 hover:decoration-field; }
-  .kicker { @apply text-[0.95rem] font-semibold text-field; }
+  .link { @apply font-semibold text-field-700 underline decoration-2 underline-offset-4 decoration-leaf/50 hover:decoration-field; }
+  .kicker { @apply text-[0.95rem] font-semibold text-field-700; }
   .card { @apply rounded-[1.75rem] bg-white p-7 ring-1 ring-ink/[0.07]; }
   .prose-ifarmer p { @apply mb-4 text-lead text-ink-soft; }
 }
@@ -99,11 +99,7 @@
 .phone-build > :nth-child(6) { animation-delay: 0.45s; }
 .phone-build > :nth-child(7) { animation-delay: 0.54s; }
 .phone-build > :nth-child(n + 8) { animation-delay: 0.62s; }
-@keyframes ctaGlow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(136, 187, 65, 0); }
-  50% { box-shadow: 0 0 0 5px rgba(136, 187, 65, 0.28), 0 0 18px 2px rgba(221, 255, 128, 0.55); }
-}
-.phone-build > .phone-cta { animation: fadeIn 0.38s ease-out 0.5s backwards, ctaGlow 2.4s ease-in-out 1.1s infinite; }
+.phone-build > .phone-cta { animation: fadeIn 0.38s ease-out 0.5s backwards; }
 /* no `to`: the bar grows to whatever width it is given */
 @keyframes phoneFill {
   from { width: 0; }
@@ -151,15 +147,8 @@
   50% { transform: scaleY(1); }
 }
 .ai-wave { animation: aiWave 0.7s ease-in-out infinite; transform-origin: center; }
-/* the AI page's aurora: two soft lights drifting under the land */
-@keyframes aurora {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(-7%, 5%, 0) scale(1.14); }
-}
-.ai-aurora-a { animation: aurora 17s ease-in-out infinite alternate; }
-.ai-aurora-b { animation: aurora 23s ease-in-out -9s infinite alternate-reverse; }
 @media (prefers-reduced-motion: reduce) {
-  .ai-in, .ai-wave, .ai-aurora-a, .ai-aurora-b { animation: none; }
+  .ai-in, .ai-wave { animation: none; }
 }
 .hero-rise { animation: lowerThird 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 

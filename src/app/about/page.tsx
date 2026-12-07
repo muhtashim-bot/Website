@@ -77,7 +77,7 @@ export default function About() {
           {timeline.map((t) => (
             <li key={t.when + t.what} className="relative pb-8 last:pb-0">
               <span className="absolute -left-[41px] top-1.5 h-4 w-4 rounded-full border-4 border-mint bg-field" aria-hidden />
-              <p className="font-bold text-field">{t.when}</p>
+              <p className="font-bold text-field-700">{t.when}</p>
               <p className="mt-1 max-w-2xl text-lg">{t.what}</p>
             </li>
           ))}

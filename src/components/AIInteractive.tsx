@@ -15,7 +15,7 @@ export function FolonModes() {
             role="tab"
             aria-selected={x.id === m}
             onClick={() => setM(x.id)}
-            className={`rounded-full px-5 py-2 font-bold ${x.id === m ? 'bg-field text-white' : 'text-ink hover:text-field'}`}
+            className={`rounded-full px-5 py-2 font-bold ${x.id === m ? 'bg-field-700 text-white' : 'text-ink hover:text-field-700'}`}
           >
             {x.title}
           </button>

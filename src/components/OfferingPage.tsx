@@ -29,7 +29,7 @@ export function OfferingPage({ page }: { page: Page }) {
         <div aria-hidden className="furrows absolute inset-0 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_70%)]" />
         <div className="container relative grid items-center gap-12 py-14 md:py-20 lg:grid-cols-[1.05fr_1fr]">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm font-bold text-field ring-1 ring-leaf/30">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm font-bold text-field-700 ring-1 ring-leaf/30">
               {kindLabel[page.kind]}: {page.name}
               {page.eyebrow && <span className="font-semibold text-ink-mute">{page.eyebrow}</span>}
             </p>
@@ -64,7 +64,7 @@ export function OfferingPage({ page }: { page: Page }) {
                 height={900}
               />
             </div>
-            <figcaption className="absolute -bottom-8 left-4 right-4 rounded-[1.75rem] bg-white/95 p-4 pr-5 shadow-[0_24px_60px_-28px_rgba(2,43,54,0.5)] ring-1 ring-ink/[0.06] backdrop-blur md:-left-8 md:right-auto md:max-w-[26rem]">
+            <figcaption className="absolute -bottom-8 left-4 right-4 rounded-[1.75rem] bg-white p-4 pr-5 shadow-[0_4px_24px_rgba(2,43,54,0.07)] ring-1 ring-ink/[0.06] md:-left-8 md:right-auto md:max-w-[26rem]">
               <span className="block text-sm font-bold text-ink">Delivered through</span>
               <Channels items={channels} compact />
             </figcaption>
@@ -117,7 +117,7 @@ export function OfferingPage({ page }: { page: Page }) {
             {related.map((r) => (
               <li key={r.href}>
                 <Link href={r.href} className="group block h-full rounded-[1.75rem] bg-white p-6 ring-1 ring-ink/[0.07] transition-colors hover:ring-field">
-                  <span className="text-h3 group-hover:text-field">{r.label}</span>
+                  <span className="text-h3 group-hover:text-field-700">{r.label}</span>
                   {r.note && <span className="mt-1 block text-ink-mute">{r.note}</span>}
                 </Link>
               </li>

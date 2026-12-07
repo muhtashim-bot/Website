@@ -52,7 +52,7 @@ export function Walkthrough({ name, data, kicker, intro, id, tone = 'cream', bel
     return (
       <section id={id} aria-labelledby="walk-title" className={bg}>
         <div className="container py-16">
-          <p className="text-[0.95rem] font-bold text-field">{label}</p>
+          <p className="text-[0.95rem] font-bold text-field-700">{label}</p>
           <h2 id="walk-title" className="mt-1 max-w-2xl text-h2">{data.title}</h2>
           <ol className="mt-10 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
             {data.steps.map((s) => (
@@ -86,7 +86,7 @@ export function Walkthrough({ name, data, kicker, intro, id, tone = 'cream', bel
         <div className="container relative grid h-full grid-rows-[auto_1fr] gap-4 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-1 lg:items-center lg:gap-12 lg:py-10">
           {/* the steps */}
           <div className="order-2 min-h-0 lg:order-1">
-            <p className="hidden text-[0.95rem] font-bold text-field lg:block">{label}</p>
+            <p className="hidden text-[0.95rem] font-bold text-field-700 lg:block">{label}</p>
             <h2 id="walk-title" className="mt-1 hidden max-w-xl text-[clamp(1.8rem,2.8vw,2.6rem)] font-bold leading-[1.08] tracking-tight lg:block">
               {data.title}
             </h2>
@@ -115,7 +115,7 @@ export function Walkthrough({ name, data, kicker, intro, id, tone = 'cream', bel
                       }`}
                     />
                     <button type="button" onClick={() => jump(i)} className="text-left">
-                      <h3 className={`font-bold leading-snug tracking-tight transition-colors ${on ? 'text-[1.35rem] text-ink lg:text-[1.55rem]' : 'text-[1.05rem] text-ink-soft hover:text-field'}`}>{s.title}</h3>
+                      <h3 className={`font-bold leading-snug tracking-tight transition-colors ${on ? 'text-[1.35rem] text-ink lg:text-[1.55rem]' : 'text-[1.05rem] text-ink-soft hover:text-field-700'}`}>{s.title}</h3>
                     </button>
                     <div className={`wt-body grid transition-[grid-template-rows] duration-300 ease-out ${on ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
                       <div className="overflow-hidden pb-1 text-[1.02rem] leading-relaxed text-ink-soft lg:max-w-[30rem]">

@@ -16,14 +16,14 @@ export default function Contact() {
       <Section>
         <div className="grid gap-14 lg:grid-cols-[1fr_1.4fr]">
           <div className="space-y-6">
-            <div className="rounded-[1.75rem] bg-field p-7 text-white">
+            <div className="rounded-[1.75rem] bg-field-700 p-7 text-white">
               <p className="font-semibold text-lime">Free hotline</p>
               <a href={HOTLINE_TEL} className="mt-1 block text-[2.4rem] font-bold leading-none hover:underline">{HOTLINE}</a>
-              <p className="mt-3 text-white/80">Saturday to Thursday, 10 AM to 6 PM. Advice, loans, orders and sales.</p>
+              <p className="mt-3 text-white/90">Saturday to Thursday, 10 AM to 6 PM. Advice, loans, orders and sales.</p>
             </div>
             <div className="rounded-[1.75rem] bg-mint p-7">
-              <p className="font-semibold text-field">Email</p>
-              <a href={`mailto:${EMAIL}`} className="mt-1 block text-h3 hover:text-field">{EMAIL}</a>
+              <p className="font-semibold text-field-700">Email</p>
+              <a href={`mailto:${EMAIL}`} className="mt-1 block text-h3 hover:text-field-700">{EMAIL}</a>
             </div>
             {offices.map((o) => (
               <address key={o.city} className="rounded-[1.75rem] p-7 not-italic ring-1 ring-ink/10">

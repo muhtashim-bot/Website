@@ -42,7 +42,7 @@ export function ContactForm() {
     >
       <label className="grid gap-2">
         <span className="font-bold">What can we help with?</span>
-        <select value={topic} onChange={(e) => setTopic(e.target.value)} name="topic" className="rounded-2xl border-2 border-ink/10 bg-white px-4 py-3 text-lg focus:border-field">
+        <select value={topic} onChange={(e) => setTopic(e.target.value)} name="topic" className="w-full rounded-2xl border-2 border-ink/10 bg-white px-4 py-3 text-lg focus:border-field">
           {topics.map((t) => (
             <option key={t.id} value={t.id}>{t.label}</option>
           ))}
@@ -72,7 +72,7 @@ export function ContactForm() {
       </label>
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" className="btn-primary">Send message</button>
-        {sent && <p role="status" className="font-semibold text-field">Your email app should open with the message ready to send.</p>}
+        {sent && <p role="status" className="font-semibold text-field-700">Your email app should open with the message ready to send.</p>}
       </div>
     </form>
   );

@@ -14,7 +14,7 @@ export function Header() {
   const ref = useRef<HTMLElement>(null);
   // On the homepage the header floats over the story as plain text, on the light at the top of the page.
   const floating = usePathname() === '/';
-  const linkHover = 'text-ink hover:text-field';
+  const linkHover = 'text-ink hover:text-field-700';
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -71,7 +71,7 @@ export function Header() {
                       setOpen(open === g.label ? null : g.label);
                     }}
                     className={`flex items-center gap-1 rounded-full px-3.5 py-2 text-[0.97rem] font-semibold ${
-                      open === g.label ? 'text-field' : linkHover
+                      open === g.label ? 'text-field-700' : linkHover
                     }`}
                   >
                     {g.label}
@@ -102,7 +102,7 @@ export function Header() {
         <div className="ml-auto hidden items-center gap-3 lg:ml-2 lg:flex">
           <a
             href={HOTLINE_TEL}
-            className="hidden text-sm font-semibold text-ink-soft hover:text-field xl:inline"
+            className="hidden text-sm font-semibold text-ink-soft hover:text-field-700 xl:inline"
             title="Free hotline, Saturday to Thursday, 10 AM to 6 PM"
           >
             {HOTLINE}
@@ -148,7 +148,7 @@ export function Header() {
                         className="flex w-full items-center justify-between py-3 text-xl font-bold"
                       >
                         {g.label}
-                        <span aria-hidden className="text-field">{mobileGroup === g.label ? '–' : '+'}</span>
+                        <span aria-hidden className="text-field-700">{mobileGroup === g.label ? '–' : '+'}</span>
                       </button>
                       {mobileGroup === g.label && (
                         <ul className="pb-3">

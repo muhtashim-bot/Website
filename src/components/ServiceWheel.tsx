@@ -2,8 +2,8 @@
 
 /*
  * The opening statement of the homepage: the farmer at the centre, every iFarmer service around
- * them, from finance to payout and round again to the next season. A soft light sweeps the ring and
- * each service glows as it passes, while rings resonate out from the farmer at the centre.
+ * them, from finance to payout and round again to the next season. A lit arc sweeps the ring and
+ * each service lights up as it passes, while rings resonate out from the farmer at the centre.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
@@ -48,7 +48,6 @@ export function ServiceWheel({ onPick, compact = false, dark = false, children }
 
   const v = dark ? 'd' : 'l'; // separate ids, so a hidden copy of the wheel never owns the visible one's gradients
   const head = dark ? '#DDFF80' : '#5E9F2A';
-  const glow = dark ? '#DDFF80' : '#9BD14A';
 
   return (
     <div className="relative aspect-square w-full">
@@ -57,19 +56,11 @@ export function ServiceWheel({ onPick, compact = false, dark = false, children }
         {[0, 1, 2].map((i) => (
           <span
             key={i}
-            className={`wheel-ripple absolute inset-0 rounded-full border ${
-              dark
-                ? 'border-lime/50 bg-[radial-gradient(circle,rgba(221,255,128,0)_58%,rgba(221,255,128,0.16)_100%)]'
-                : 'border-leaf/55 bg-[radial-gradient(circle,rgba(221,255,128,0)_58%,rgba(221,255,128,0.3)_100%)]'
-            }`}
+            className={`wheel-ripple absolute inset-0 rounded-full border ${dark ? 'border-lime/50' : 'border-leaf/55'}`}
             style={{ animationDelay: `${i * 2.4}s` }}
           />
         ))}
       </div>
-      <div
-        aria-hidden
-        className={`absolute inset-[24%] rounded-full ${dark ? 'bg-[radial-gradient(circle,rgba(221,255,128,0.18),rgba(221,255,128,0)_70%)]' : 'bg-[radial-gradient(circle,rgba(221,255,128,0.55),rgba(221,255,128,0)_70%)]'}`}
-      />
 
       <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 h-full w-full overflow-visible">
         <circle cx="50" cy="50" r={R + 7} fill="none" stroke={dark ? 'rgba(255,255,255,0.1)' : 'rgba(94,133,43,0.1)'} strokeWidth="0.3" />
@@ -102,15 +93,7 @@ export function ServiceWheel({ onPick, compact = false, dark = false, children }
               <stop offset="0.65" stopColor={head} stopOpacity="0.45" />
               <stop offset="1" stopColor={head} stopOpacity="1" />
             </linearGradient>
-            <linearGradient id={`sweep-glow-${v}`} gradientUnits="userSpaceOnUse" x1={50 - R} y1="50" x2="50" y2={50 - R}>
-              <stop offset="0" stopColor={glow} stopOpacity="0" />
-              <stop offset="1" stopColor={glow} stopOpacity="0.9" />
-            </linearGradient>
-            <filter id={`sweep-blur-${v}`} x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="1.1" />
-            </filter>
           </defs>
-          <path d={`M ${50 - R} 50 A ${R} ${R} 0 0 1 50 ${50 - R}`} fill="none" stroke={`url(#sweep-glow-${v})`} strokeWidth="3.2" strokeLinecap="round" filter={`url(#sweep-blur-${v})`} />
           <path d={`M ${50 - R} 50 A ${R} ${R} 0 0 1 50 ${50 - R}`} fill="none" stroke={`url(#sweep-${v})`} strokeWidth="1.1" strokeLinecap="round" />
         </svg>
       </div>
@@ -129,11 +112,11 @@ export function ServiceWheel({ onPick, compact = false, dark = false, children }
               compact ? 'w-[25%] px-1 py-1.5' : 'w-[27.5%] px-2 py-2.5'
             } ${
               on
-                ? 'scale-[1.05] bg-[#F7FFE6] ring-leaf shadow-[0_0_0_3px_rgba(221,255,128,0.75),0_0_26px_6px_rgba(190,240,90,0.55),0_0_60px_10px_rgba(136,187,65,0.28)]'
+                ? 'scale-[1.05] bg-[#F7FFE6] ring-leaf shadow-[0_0_0_3px_rgba(221,255,128,0.75)]'
                 : 'bg-white ring-ink/[0.06] shadow-[0_10px_26px_-18px_rgba(2,43,54,0.55)] hover:ring-leaf'
             }`}
           >
-            <span className={`font-bold leading-[1.15] transition-colors duration-700 ${on ? 'text-field' : 'text-ink'} ${compact ? 'text-[0.66rem]' : 'text-[clamp(0.76rem,0.98vw,0.95rem)]'}`}>{s.label}</span>
+            <span className={`font-bold leading-[1.15] transition-colors duration-700 ${on ? 'text-field-700' : 'text-ink'} ${compact ? 'text-[0.66rem]' : 'text-[clamp(0.76rem,0.98vw,0.95rem)]'}`}>{s.label}</span>
             {!compact && <span className="mt-0.5 text-[clamp(0.64rem,0.78vw,0.75rem)] font-semibold leading-tight text-ink-mute">{s.via}</span>}
           </button>
         );

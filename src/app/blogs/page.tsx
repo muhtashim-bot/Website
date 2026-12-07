@@ -22,8 +22,8 @@ export default function Blogs() {
             {posts.filter((p) => p.topic === g.id).map((p) => (
               <li key={p.href}>
                 <a href={p.href} target="_blank" rel="noopener" className="group flex h-full flex-col rounded-[1.75rem] bg-white p-7 ring-1 ring-ink/[0.07] hover:ring-field">
-                  <span className="text-h3 group-hover:text-field">{p.title}</span>
-                  <span className="mt-auto pt-6 text-sm font-bold text-field">Read on ifarmer.asia</span>
+                  <span className="text-h3 group-hover:text-field-700">{p.title}</span>
+                  <span className="mt-auto pt-6 text-sm font-bold text-field-700">Read on ifarmer.asia</span>
                 </a>
               </li>
             ))}

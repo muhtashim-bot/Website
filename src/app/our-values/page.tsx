@@ -15,7 +15,7 @@ export default function Values() {
         <ol className="grid gap-x-12 md:grid-cols-2">
           {values.map((v, i) => (
             <li key={v.title} className="flex gap-6 border-t-2 border-leaf/40 py-8">
-              <span className="text-[2.6rem] font-bold leading-none text-leaf" aria-hidden>{i + 1}</span>
+              <span className="text-[2.6rem] font-bold leading-none text-leaf-700" aria-hidden>{i + 1}</span>
               <div>
                 <h2 className="text-h3">{v.title}</h2>
                 <p className="mt-2 text-lg text-ink-soft">{v.body}</p>

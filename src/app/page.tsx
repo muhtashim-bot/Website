@@ -47,11 +47,11 @@ export default function Home() {
             <li key={a.slug}>
               <Link
                 href={`/${a.slug}/`}
-                className={`group flex h-full flex-col justify-between rounded-[1.75rem] p-6 ring-1 transition-colors ${i === 0 ? 'bg-field text-white ring-field' : 'bg-white ring-ink/[0.07] hover:ring-field'}`}
+                className={`group flex h-full flex-col justify-between rounded-[1.75rem] p-6 ring-1 transition-colors ${i === 0 ? 'bg-field-700 text-white ring-field-700' : 'bg-white ring-ink/[0.07] hover:ring-field'}`}
               >
-                <span className={`text-sm font-semibold ${i === 0 ? 'text-lime' : 'text-field'}`}>I am a</span>
+                <span className={`text-sm font-semibold ${i === 0 ? 'text-lime' : 'text-field-700'}`}>I am a</span>
                 <span className="mt-1 block text-[1.6rem] font-bold leading-tight">{a.name.replace(' & Export', '')}</span>
-                <span className={`mt-6 block text-[0.95rem] ${i === 0 ? 'text-white/80' : 'text-ink-mute'}`}>{a.title}</span>
+                <span className={`mt-6 block text-[0.95rem] ${i === 0 ? 'text-white/90' : 'text-ink-mute'}`}>{a.title}</span>
               </Link>
             </li>
           ))}
@@ -184,7 +184,7 @@ export default function Home() {
               <li key={a.name} className="flex items-baseline justify-between gap-4 border-b border-ink/15 py-3.5">
                 <span>
                   {a.href ? (
-                    <a href={a.href} target="_blank" rel="noopener" className="font-bold hover:text-field hover:underline">
+                    <a href={a.href} target="_blank" rel="noopener" className="font-bold hover:text-field-700 hover:underline">
                       {a.name}
                     </a>
                   ) : (
@@ -219,8 +219,8 @@ export default function Home() {
           {news.slice(0, 3).map((n) => (
             <li key={n.href}>
               <a href={n.href} target="_blank" rel="noopener" className="group flex h-full flex-col rounded-[1.75rem] bg-white p-7 ring-1 ring-ink/[0.07] hover:ring-field">
-                <span className="text-sm font-semibold text-field">{n.outlet}</span>
-                <span className="mt-2 text-h3 group-hover:text-field">{n.title}</span>
+                <span className="text-sm font-semibold text-field-700">{n.outlet}</span>
+                <span className="mt-2 text-h3 group-hover:text-field-700">{n.title}</span>
                 <time dateTime={n.date} className="mt-auto pt-6 text-sm text-ink-mute">{fmt(n.date)}</time>
               </a>
             </li>
@@ -254,7 +254,7 @@ export default function Home() {
         Story footage from Pexels, free to use:{' '}
         {Object.values(clips).map((c, i, all) => (
           <span key={c.key}>
-            <a href={c.page} className="underline decoration-ink/20 underline-offset-2 hover:text-field" rel="noopener">
+            <a href={c.page} className="underline decoration-ink/20 underline-offset-2 hover:text-field-700" rel="noopener">
               {c.credit}
             </a>
             {i < all.length - 1 ? '; ' : '.'}

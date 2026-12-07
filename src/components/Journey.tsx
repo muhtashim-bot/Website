@@ -215,7 +215,7 @@ function JourneyMotion() {
           <div aria-hidden className="grain pointer-events-none absolute inset-0 z-[41] opacity-[0.08] mix-blend-overlay" />
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[42] h-[66%] bg-gradient-to-t from-[rgba(2,43,54,0.94)] via-[rgba(2,43,54,0.5)] to-transparent lg:h-[58%]" />
 
-          <p key={'c' + shot.caption} className="lower-third pointer-events-none absolute right-6 top-6 z-[43] hidden rounded-full bg-[rgba(2,43,54,0.55)] px-3.5 py-1.5 text-[0.85rem] font-semibold text-white backdrop-blur lg:block">
+          <p key={'c' + shot.caption} className="lower-third pointer-events-none absolute right-6 top-6 z-[43] hidden rounded-full bg-teal/90 px-3.5 py-1.5 text-[0.85rem] font-semibold text-white ring-1 ring-white/20 lg:block">
             {shot.caption}
           </p>
 
@@ -268,7 +268,7 @@ function JourneyMotion() {
         <div className="absolute bottom-0 left-0 top-[var(--header-h)] hidden w-[45%] lg:flex lg:items-center">
           <div className="flex w-full items-center gap-7 pl-10 pr-8 xl:gap-10 xl:pl-14">
             <div className="min-w-0 flex-1">
-              <p className="text-[0.95rem] font-semibold text-field">The app journey</p>
+              <p className="text-[0.95rem] font-semibold text-field-700">The app journey</p>
               <h2 className="mt-1 text-[1.7rem] font-bold leading-tight tracking-tight xl:text-[2rem]">Every service, connected by our apps</h2>
               <Thread active={phase === 'intro' ? 0 : phase === 'outro' ? scenes.length : activeScene} shot={shot} onSelect={goToScene} />
             </div>
@@ -315,11 +315,11 @@ export function Channels({ items, dark = false, compact = false }: { items: Chan
             tabIndex={compact ? -1 : undefined}
             className={`inline-flex items-center gap-1.5 rounded-full font-bold transition-colors ${compact ? 'px-2.5 py-0.5 text-[0.78rem]' : 'px-2.5 py-1 text-[0.82rem]'} ${
               dark
-                ? 'bg-white/15 text-white ring-1 ring-white/25 backdrop-blur hover:bg-lime hover:text-ink'
+                ? 'bg-teal-800 text-white ring-1 ring-white/30 hover:bg-lime hover:text-ink'
                 : c.kind === 'app'
                   ? compact
-                    ? 'bg-leaf-50 text-field ring-1 ring-leaf/30'
-                    : 'bg-field text-white hover:bg-field-700'
+                    ? 'bg-leaf-50 text-field-700 ring-1 ring-leaf/30'
+                    : 'bg-field-700 text-white hover:bg-field-900'
                   : c.kind === 'place'
                     ? compact
                       ? 'bg-lime/50 text-ink-soft'
@@ -360,7 +360,7 @@ function Thread({ active, shot, onSelect }: { active: number; shot: Shot; onSele
               type="button"
               onClick={() => onSelect(i)}
               aria-current={on ? 'true' : undefined}
-              className={`text-left text-[0.98rem] font-bold transition-colors ${on ? 'text-field' : done ? 'text-ink' : 'text-ink-soft hover:text-field'}`}
+              className={`text-left text-[0.98rem] font-bold transition-colors ${on ? 'text-field-700' : done ? 'text-ink' : 'text-ink-soft hover:text-field-700'}`}
             >
               {s.service}
             </button>
@@ -392,7 +392,7 @@ export function JourneyStatic() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/photos/${s.shots[0].photo}-1080.jpg`} alt={s.shots[0].alt} className="aspect-[4/3] h-full w-full object-cover" loading="lazy" />
               <div className="p-8">
-                <p className="font-bold text-field">{s.service}</p>
+                <p className="font-bold text-field-700">{s.service}</p>
                 <h2 className="mt-1 text-h2">{s.title}</h2>
                 <p className="mt-3 text-ink-soft">{s.body}</p>
                 <Channels items={s.channels} />

@@ -31,9 +31,9 @@ export default function Careers() {
           {jobs.map((j) => (
             <li key={j.title}>
               <a href={j.href} target="_blank" rel="noopener" className="group grid gap-1 py-6 md:grid-cols-[2fr_1fr_auto] md:items-center md:gap-8">
-                <span className="text-h3 group-hover:text-field">{j.title}</span>
+                <span className="text-h3 group-hover:text-field-700">{j.title}</span>
                 <span className="text-ink-mute">{j.team}</span>
-                <span className="font-bold text-field">View role</span>
+                <span className="font-bold text-field-700">View role</span>
               </a>
             </li>
           ))}

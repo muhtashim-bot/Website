@@ -45,7 +45,7 @@ export function SectionHead({ title, intro, action, dark = false }: { title: str
 }
 
 const statusStyle: Record<Status, string> = {
-  LIVE: 'bg-field text-white',
+  LIVE: 'bg-field-700 text-white',
   PILOT: 'bg-lime text-ink',
   'IN DEVELOPMENT': 'bg-ink/10 text-ink-soft',
 };
@@ -149,7 +149,7 @@ export function MetricRow({ ids, dark = false, note = true }: { ids: MetricId[];
       <dl className={`grid gap-6 ${metricCols[Math.min(ids.length, 5)]}`}>
         {ids.map((id) => (
           <div key={id} className={`border-l-4 pl-5 ${dark ? 'border-lime' : 'border-leaf'}`}>
-            <dd className={`whitespace-nowrap text-[2.1rem] font-bold leading-none tracking-tight md:text-[2.5rem] xl:text-[2.8rem] ${dark ? 'text-lime' : 'text-field'}`}>{metrics[id].value}</dd>
+            <dd className={`whitespace-nowrap text-[1.5rem] font-bold leading-none tracking-tight sm:text-[2.1rem] md:text-[2.5rem] xl:text-[2.8rem] ${dark ? 'text-lime' : 'text-field'}`}>{metrics[id].value}</dd>
             <dt className={`mt-2 ${dark ? 'text-white/80' : 'text-ink-soft'}`}>{metrics[id].label}</dt>
           </div>
         ))}
@@ -195,7 +195,7 @@ export function FAQList({ faqs }: { faqs: FAQType[] }) {
             <details className="group py-5">
               <summary className="flex cursor-pointer list-none items-start justify-between gap-6 text-lg font-bold [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-leaf-50 text-field transition-transform group-open:rotate-45" aria-hidden>
+                <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-leaf-50 text-field-700 transition-transform group-open:rotate-45" aria-hidden>
                   +
                 </span>
               </summary>
@@ -246,7 +246,7 @@ export function Initials({ name, className = '' }: { name: string; className?: s
   const parts = name.replace(/^(Md\.|Mohammad|Hafez|Mawlana|Mufti)\s+/g, '').split(/\s+/);
   const ini = (parts[0]?.[0] ?? '') + (parts[parts.length - 1]?.[0] ?? '');
   return (
-    <span aria-hidden className={`inline-flex items-center justify-center rounded-full bg-leaf-100 font-bold text-field ${className}`}>
+    <span aria-hidden className={`inline-flex items-center justify-center rounded-full bg-leaf-100 font-bold text-field-700 ${className}`}>
       {ini.toUpperCase()}
     </span>
   );

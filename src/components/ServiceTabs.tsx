@@ -31,7 +31,7 @@ export function ServiceTabs() {
               if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') setI((i - 1 + tabs.length) % tabs.length);
             }}
             tabIndex={k === i ? 0 : -1}
-            className={`shrink-0 rounded-2xl px-5 py-4 text-left text-[1.05rem] font-bold transition-colors lg:w-full ${k === i ? 'bg-field text-white' : 'bg-white text-ink ring-1 ring-ink/[0.07] hover:ring-field'}`}
+            className={`shrink-0 rounded-2xl px-5 py-4 text-left text-[1.05rem] font-bold transition-colors lg:w-full ${k === i ? 'bg-field-700 text-white' : 'bg-white text-ink ring-1 ring-ink/[0.07] hover:ring-field'}`}
           >
             {tab.name}
           </button>
