@@ -148,24 +148,117 @@ function rng(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+const FIELDS_DAY = ['#E6F2D6', '#DEEECB', '#EAF4DE', '#D9EBC3', '#E3F0D0', '#EFF3DD', '#E8F0D8'];
 // a tidy grid of fields, square to the pipes
 // the land fades out with distance from the farmer, the same however it has turned
 const FIELDS = (() => {
   const rand = rng(2026113001);
   const c = 76;
-  const fills = ['#E6F2D6', '#DEEECB', '#EAF4DE', '#D9EBC3', '#E3F0D0', '#EFF3DD', '#E8F0D8'];
-  const out: { x: number; y: number; fill: string; rows: boolean; o: number }[] = [];
+  const out: { x: number; y: number; fill: number; rows: boolean; o: number }[] = [];
   for (let x = -8; x < 8; x++) {
     for (let y = -8; y < 8; y++) {
       const d = Math.hypot(x * c + c / 2, y * c + c / 2);
       const o = Math.min(1, Math.max(0, (G - d) / (G - 300)));
-      const fill = fills[Math.floor(rand() * fills.length)];
+      const fill = rand(); // which of the land's field colours, picked in proportion
       const rows = rand() < 0.22;
       if (o > 0.04) out.push({ x: x * c + 3, y: y * c + 3, fill, rows, o: r1(o * o * 100) / 100 });
     }
   }
   return { c, out };
 })();
+
+// the land's colours: by day for a light page, and four ways to let it melt into a dark one
+export type LandTone = 'day' | 'night' | 'lines' | 'glow' | 'blueprint';
+type Land = {
+  fields: string[];
+  fieldOp: number; // the fields' strength
+  edge: string; // a field's outline
+  rows: string; // the crop rows on some fields
+  rowsOp: number;
+  yard: string;
+  yardEdge: string;
+  ring: string;
+  bed: string; // the worn ground under the pipes
+  shade: string;
+  pipeEdge: string;
+  pipeCore: string;
+};
+const LANDS: Record<LandTone, Land> = {
+  day: {
+    fields: FIELDS_DAY,
+    fieldOp: 1,
+    edge: 'none',
+    rows: '#7FAF45',
+    rowsOp: 0.16,
+    yard: '#F3EFE0',
+    yardEdge: 'none',
+    ring: LEAF,
+    bed: '#F1EDDA',
+    shade: 'rgba(2,43,54,0.07)',
+    pipeEdge: '#A9BEA3',
+    pipeCore: '#F2F7EF',
+  },
+  // night fields: deep greens a shade off the page, so the land sinks into the dark
+  night: {
+    fields: ['#0F4038', '#113F37', '#0E3B34', '#12463D', '#104139', '#0D3C35', '#134840'],
+    fieldOp: 1,
+    edge: 'none',
+    rows: '#C8F25A',
+    rowsOp: 0.08,
+    yard: '#11463D',
+    yardEdge: 'none',
+    ring: '#88BB41',
+    bed: '#0B342E',
+    shade: 'rgba(0,0,0,0.3)',
+    pipeEdge: '#3A7A68',
+    pipeCore: '#1B5448',
+  },
+  // field lines: no fill, only thin lime outlines, like a drawing on the dark
+  lines: {
+    fields: ['none'],
+    fieldOp: 1,
+    edge: 'rgba(200,242,90,0.22)',
+    rows: '#C8F25A',
+    rowsOp: 0.05,
+    yard: 'none',
+    yardEdge: 'rgba(200,242,90,0.35)',
+    ring: '#C8F25A',
+    bed: 'none',
+    shade: 'none',
+    pipeEdge: 'rgba(200,242,90,0.6)',
+    pipeCore: '#062A26',
+  },
+  // lime glow: the fields lit faintly from the farmer outwards
+  glow: {
+    fields: ['#C8F25A', '#B5E24A', '#D4F57A', '#A9D93F'],
+    fieldOp: 0.11,
+    edge: 'none',
+    rows: '#C8F25A',
+    rowsOp: 0.1,
+    yard: 'rgba(200,242,90,0.16)',
+    yardEdge: 'none',
+    ring: '#C8F25A',
+    bed: 'rgba(200,242,90,0.07)',
+    shade: 'none',
+    pipeEdge: 'rgba(200,242,90,0.55)',
+    pipeCore: 'rgba(12,58,51,0.95)',
+  },
+  // teal blueprint: cool teal fields with mint pipes, like a plan at night
+  blueprint: {
+    fields: ['#0E4248', '#0C3D43', '#10474D', '#0D4046', '#114A50'],
+    fieldOp: 1,
+    edge: '#16555B',
+    rows: '#7FD9C4',
+    rowsOp: 0.08,
+    yard: '#0F474D',
+    yardEdge: 'none',
+    ring: '#7FD9C4',
+    bed: '#0A353A',
+    shade: 'rgba(0,0,0,0.25)',
+    pipeEdge: '#5FB8A6',
+    pipeCore: '#CFEFE6',
+  },
+};
 
 /* ---------- the farmer, as a round white badge ---------- */
 
@@ -255,10 +348,20 @@ function LoopDefs() {
           <stop offset="0" stopColor="#F4F8F1" />
           <stop offset="1" stopColor="#CFDBCB" />
         </linearGradient>
-        <radialGradient id="lp-land">
-          <stop offset="0.5" stopColor="#EEF5E2" stopOpacity="1" />
-          <stop offset="1" stopColor="#EEF5E2" stopOpacity="0" />
-        </radialGradient>
+        {(
+          [
+            ['day', '#EEF5E2', 1],
+            ['night', '#0D3A33', 1],
+            ['lines', '#C8F25A', 0.04],
+            ['glow', '#7FB83A', 0.22],
+            ['blueprint', '#0B3A40', 1],
+          ] as const
+        ).map(([id, c, o]) => (
+          <radialGradient key={id} id={`lp-land-${id}`}>
+            <stop offset="0.5" stopColor={c} stopOpacity={o} />
+            <stop offset="1" stopColor={c} stopOpacity="0" />
+          </radialGradient>
+        ))}
         <radialGradient id="lp-halo">
           <stop offset="0.35" stopColor="#E6FFA6" stopOpacity="0.75" />
           <stop offset="0.65" stopColor="#E6FFA6" stopOpacity="0.32" />
@@ -298,9 +401,11 @@ function LoopDefs() {
           <stop offset="0" stopColor="rgba(221,255,128,0.9)" />
           <stop offset="1" stopColor="rgba(221,255,128,0)" />
         </radialGradient>
-        <pattern id="lp-rows" width="10" height="10" patternUnits="userSpaceOnUse">
-          <rect width="10" height="4" fill="#7FAF45" />
-        </pattern>
+        {(Object.keys(LANDS) as LandTone[]).map((id) => (
+          <pattern key={id} id={`lp-rows-${id}`} width="10" height="10" patternUnits="userSpaceOnUse">
+            <rect width="10" height="4" fill={LANDS[id].rows} />
+          </pattern>
+        ))}
       </defs>
     </svg>,
     document.body,
@@ -343,9 +448,12 @@ type Props = {
   onStation?: (id: string) => boolean | void;
   /** while held, let the land go on turning slowly once it has turned to the active station */
   drift?: boolean;
+  /** the land's colours; 'day' unless the page is dark */
+  land?: LandTone;
 };
 
-export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function ServiceFlow({ onPick, dark = false, compact = false, hold = false, active, focusAngle, onStation, drift = false }, ref) {
+export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function ServiceFlow({ onPick, dark = false, compact = false, hold = false, active, focusAngle, onStation, drift = false, land: tone = 'day' }, ref) {
+  const L = LANDS[tone];
   const box = compact ? VBC : VB;
   // rounded, so the server's markup and the browser's agree on where each label sits
   const pct = useCallback((sx: number, sy: number) => ({ left: Math.round(((sx - box.x) / box.w) * 1e5) / 1e3, top: Math.round(((sy - box.y) / box.h) * 1e5) / 1e3 }), [box]);
@@ -567,14 +675,16 @@ export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function Service
         >
           {/* the turning land: fields, the farmer's yard, the pipes, their light and their sleeves */}
           <g ref={plane} transform={`scale(${SX} ${SY}) rotate(${TH0})`}>
-            <circle r={G + 40} fill="url(#lp-land)" />
-            {FIELDS.out.map((f, i) => (
-              <rect key={i} x={f.x} y={f.y} width={FIELDS.c - 6} height={FIELDS.c - 6} rx="6" fill={f.fill} opacity={f.o} />
-            ))}
-            <g opacity="0.16">{FIELDS.out.map((f, i) => (f.rows ? <rect key={i} x={f.x} y={f.y} width={FIELDS.c - 6} height={FIELDS.c - 6} rx="6" fill="url(#lp-rows)" opacity={f.o} /> : null))}</g>
-            <circle r={HUB + 34} fill="#F3EFE0" />
-            <circle r={HUB + 22} fill="none" stroke={LEAF} strokeWidth="2" strokeDasharray="3 9" strokeLinecap="round" opacity="0.55" />
-            <g fill="none" stroke="#F1EDDA" strokeWidth="30" strokeLinejoin="round" strokeLinecap="round">
+            <circle r={G + 40} fill={`url(#lp-land-${tone})`} />
+            <g opacity={L.fieldOp}>
+              {FIELDS.out.map((f, i) => (
+                <rect key={i} x={f.x} y={f.y} width={FIELDS.c - 6} height={FIELDS.c - 6} rx="6" fill={L.fields[Math.floor(f.fill * L.fields.length)]} stroke={L.edge} strokeWidth="1.5" opacity={f.o} />
+              ))}
+            </g>
+            <g opacity={L.rowsOp}>{FIELDS.out.map((f, i) => (f.rows ? <rect key={i} x={f.x} y={f.y} width={FIELDS.c - 6} height={FIELDS.c - 6} rx="6" fill={`url(#lp-rows-${tone})`} opacity={f.o} /> : null))}</g>
+            <circle r={HUB + 34} fill={L.yard} stroke={L.yardEdge} strokeWidth="1.5" />
+            <circle r={HUB + 22} fill="none" stroke={L.ring} strokeWidth="2" strokeDasharray="3 9" strokeLinecap="round" opacity="0.55" />
+            <g fill="none" stroke={L.bed} strokeWidth="30" strokeLinejoin="round" strokeLinecap="round">
               {ROUTES.map((t) => (
                 <path key={t.id} d={t.d} />
               ))}
@@ -585,13 +695,13 @@ export const ServiceFlow = forwardRef<ServiceFlowHandle, Props>(function Service
 
             <g fill="none" strokeLinejoin="round" strokeLinecap="round">
               {[...ROUTES, ...JOINTS].map((t, i) => (
-                <path key={i} d={t.d} stroke="rgba(2,43,54,0.07)" strokeWidth="21" />
+                <path key={i} d={t.d} stroke={L.shade} strokeWidth="21" />
               ))}
               {[...ROUTES, ...JOINTS].map((t, i) => (
-                <path key={i} d={t.d} stroke="#A9BEA3" strokeWidth="15" />
+                <path key={i} d={t.d} stroke={L.pipeEdge} strokeWidth="15" />
               ))}
               {[...ROUTES, ...JOINTS].map((t, i) => (
-                <path key={i} d={t.d} stroke="#F2F7EF" strokeWidth="12" />
+                <path key={i} d={t.d} stroke={L.pipeCore} strokeWidth="12" />
               ))}
               {ROUTES.map((t, i) => {
                 const color = t.s.flow === 'in' ? IN : OUT;

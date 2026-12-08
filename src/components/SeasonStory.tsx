@@ -22,7 +22,11 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { ServiceFlow, type ServiceFlowHandle } from "./ServiceFlow";
+import {
+  ServiceFlow,
+  type LandTone,
+  type ServiceFlowHandle,
+} from "./ServiceFlow";
 import { Phone } from "./PhoneScreens";
 import { ChapterNav, NAV_STYLES, type NavStyle } from "./ChapterNav";
 
@@ -205,6 +209,15 @@ export function SeasonStory() {
   const [pan, setPan] = useState<{ x: number; y: number } | null>(null);
   // the chapter points' style, chosen with ?nav= in the address while the styles are compared
   const [navStyle, setNavStyle] = useState<NavStyle>("bar");
+  // the land's colours, chosen with ?land= while dark options are compared
+  const [land, setLand] = useState<LandTone>("day");
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get(
+      "land",
+    ) as LandTone | null;
+    if (v && ["day", "night", "lines", "glow", "blueprint"].includes(v))
+      setLand(v);
+  }, []);
   useEffect(() => {
     const v = new URLSearchParams(window.location.search).get(
       "nav",
@@ -418,6 +431,7 @@ export function SeasonStory() {
                 focusAngle={L.facing}
                 onStation={onStation}
                 drift={drifting}
+                land={land}
               />
             </div>
           </div>
